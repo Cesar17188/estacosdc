@@ -97,15 +97,21 @@
               <div class="summary-totals">
                 <div class="total-row">
                   <span>Subtotal</span>
-                  <span>\${{ cartService.cartTotal() | number:'1.2-2' }}</span>
+                  <span>${{ cartService.subtotal() | number:'1.2-2' }}</span>
                 </div>
+                @if (cartService.discountPercentage() > 0) {
+                <div class="total-row" style="color: #4ade80; font-weight: 600;">
+                  <span>Descuento Catador ({{ cartService.discountPercentage() }}% OFF)</span>
+                  <span>-${{ cartService.discountAmount() | number:'1.2-2' }}</span>
+                </div>
+                }
                 <div class="total-row">
                   <span>Envío</span>
                   <span>Por coordinar</span>
                 </div>
                 <div class="total-row grand-total">
                   <span>Total a Pagar</span>
-                  <span>\${{ cartService.cartTotal() | number:'1.2-2' }}</span>
+                  <span>${{ cartService.cartTotal() | number:'1.2-2' }}</span>
                 </div>
               </div>
 

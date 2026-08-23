@@ -23,17 +23,41 @@ export class CartService {
   // === ESTADO REACTIVO PRINCIPAL (Signals) ===
   // Inicializamos el carrito vacío
   cartItems = signal<CartItem[]>([]);
+  discountPercentage = signal<number>(0);
+  couponCode = signal<string | null>(null);
 
   // === ESTADO DERIVADO (Computed Signals) ===
-  // Calcula el total a pagar automáticamente cada vez que cartItems cambia
-  cartTotal = computed(() => {
+  // Subtotal sin descuentos
+  subtotal = computed(() => {
     return this.cartItems().reduce((total, item) => total + (item.price * item.quantity), 0);
+  });
+
+  // Monto del descuento calculado
+  discountAmount = computed(() => {
+    return (this.subtotal() * this.discountPercentage()) / 100;
+  });
+
+  // Calcula el total final a pagar automáticamente aplicando descuentos
+  cartTotal = computed(() => {
+    const total = this.subtotal() - this.discountAmount();
+    return Math.max(0, total);
   });
 
   // Calcula la cantidad total de artículos (ideal para el numerito rojo del Header)
   cartCount = computed(() => {
     return this.cartItems().reduce((count, item) => count + item.quantity, 0);
   });
+
+  // === GESTIÓN DE DESCUENTOS Y CUPONES ===
+  applyCoupon(code: string, percent: number = 10) {
+    this.couponCode.set(code.toUpperCase().trim());
+    this.discountPercentage.set(percent);
+  }
+
+  removeCoupon() {
+    this.couponCode.set(null);
+    this.discountPercentage.set(0);
+  }
 
   // === MÉTODOS ===
 

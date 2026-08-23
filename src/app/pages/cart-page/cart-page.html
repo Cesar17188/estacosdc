@@ -70,8 +70,14 @@
 
                 <div class="summary-row">
                   <span>Subtotal</span>
-                  <span>\${{ cartService.cartTotal() | number:'1.2-2' }}</span>
+                  <span>${{ cartService.subtotal() | number:'1.2-2' }}</span>
                 </div>
+                @if (cartService.discountPercentage() > 0) {
+                <div class="summary-row discount-applied-row" style="color: #4ade80; font-weight: 600;">
+                  <span>Descuento Catador ({{ cartService.discountPercentage() }}% OFF)</span>
+                  <span>-${{ cartService.discountAmount() | number:'1.2-2' }}</span>
+                </div>
+                }
                 <div class="summary-row">
                   <span>Envío</span>
                   <span>Calculado en el pago</span>
@@ -79,7 +85,7 @@
 
                 <div class="summary-row total">
                   <span>Total Estimado</span>
-                  <span>\${{ cartService.cartTotal() | number:'1.2-2' }}</span>
+                  <span>${{ cartService.cartTotal() | number:'1.2-2' }}</span>
                 </div>
 
                 <button class="btn-checkout" routerLink="/checkout">Proceder al Pago</button>

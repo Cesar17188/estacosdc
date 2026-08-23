@@ -1,8 +1,10 @@
 import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, ActivatedRoute } from '@angular/router';
 import { CartService } from '../../services/cart';
 import { SupabaseService } from '../../services/supabase';
+
+import { ProductReviews } from '../../components/product-reviews/product-reviews';
 
 export interface SemanticTriplet {
   subject: string;
@@ -35,13 +37,14 @@ export interface SpiritProduct {
 @Component({
   selector: 'app-whisky-real-audiencia-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, DecimalPipe],
+  imports: [CommonModule, RouterLink, DecimalPipe, ProductReviews],
   templateUrl: './whisky-real-audiencia-page.html',
   styleUrl: './whisky-real-audiencia-page.scss',
 })
 export class WhiskyRealAudienciaPage implements OnInit {
   cartService = inject(CartService);
   supabaseService = inject(SupabaseService);
+  route = inject(ActivatedRoute);
 
   product = signal<SpiritProduct | null>(null);
   isLoading = signal<boolean>(true);
@@ -103,6 +106,15 @@ export class WhiskyRealAudienciaPage implements OnInit {
       this.product.set(this.defaultWhiskyRealAudiencia);
     } finally {
       this.isLoading.set(false);
+
+      // Desplazamiento automático si se navega con el hash #opiniones
+      this.route.fragment.subscribe(fragment => {
+        if (fragment === 'opiniones') {
+          setTimeout(() => {
+            this.scrollToReviews();
+          }, 350);
+        }
+      });
     }
   }
 
@@ -134,6 +146,16 @@ export class WhiskyRealAudienciaPage implements OnInit {
     setTimeout(() => {
       this.toastMessage.set(null);
     }, 3200);
+  }
+
+  scrollToReviews(event?: Event) {
+    if (event) {
+      event.preventDefault();
+    }
+    const el = document.getElementById('opiniones');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   onImageError(event: Event) {

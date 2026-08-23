@@ -233,9 +233,59 @@
     font-family: var(--font-heading, serif);
     font-size: clamp(1.8rem, 5vw, 3.2rem);
     color: var(--color-text-main, #ffffff);
-    margin: 0 0 1rem 0;
+    margin: 0 0 0.5rem 0;
     line-height: 1.15;
     letter-spacing: -0.5px;
+  }
+
+  .product-header-rating {
+    margin-bottom: 1.25rem;
+
+    .rating-header-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+
+      &:hover {
+        opacity: 0.85;
+
+        .rating-link-text {
+          color: #ffffff;
+          text-decoration: underline;
+        }
+      }
+
+      .stars-gold {
+        display: flex;
+        gap: 0.15rem;
+
+        .star {
+          color: #f59e0b;
+          font-size: 1.15rem;
+          filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.4));
+        }
+      }
+
+      .rating-val {
+        font-family: var(--font-heading, serif);
+        font-weight: 700;
+        color: var(--color-accent-gold, #d4af37);
+        font-size: 0.95rem;
+      }
+
+      .rating-link-text {
+        font-size: 0.82rem;
+        color: var(--color-text-muted, #9ca3af);
+        transition: color 0.2s ease;
+      }
+    }
   }
 
   .price-container {

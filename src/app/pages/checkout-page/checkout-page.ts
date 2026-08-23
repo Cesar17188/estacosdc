@@ -105,6 +105,10 @@ export class CheckoutPage implements OnInit {
       this.cartService.cartItems().forEach(item => {
         message += `- ${item.quantity}x ${item.name}\n`;
       });
+      if (this.cartService.discountPercentage() > 0) {
+        message += `Subtotal: $${this.cartService.subtotal().toFixed(2)}\n`;
+        message += `Descuento Catador (10% OFF - ${this.cartService.couponCode()}): -$${this.cartService.discountAmount().toFixed(2)}\n`;
+      }
       message += `\n*Total a pagar:* $${total.toFixed(2)}\n\n`;
       message += `Por favor, ayúdenme a coordinar el envío. ¡Aquí adjunto el comprobante de transferencia!`;
 

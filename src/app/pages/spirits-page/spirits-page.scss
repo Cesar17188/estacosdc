@@ -282,9 +282,233 @@
     font-family: var(--font-heading, serif);
     font-size: clamp(1.8rem, 4.5vw, 3rem);
     color: var(--color-text-main, #ffffff);
-    margin: 0 0 1.2rem 0;
+    margin: 0 0 0.5rem 0;
     line-height: 1.15;
     letter-spacing: -0.3px;
+  }
+
+  .item-rating-row {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 1.2rem;
+
+    .catalog-rating-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+
+      &:hover {
+        opacity: 0.85;
+
+        .rating-label {
+          color: #ffffff;
+          text-decoration: underline;
+        }
+      }
+
+      .catalog-stars {
+        display: flex;
+        gap: 0.1rem;
+
+        .star {
+          color: #333333;
+          font-size: 0.95rem;
+
+          &.filled {
+            color: #f59e0b;
+            filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.4));
+          }
+        }
+      }
+
+      .rating-num {
+        font-family: var(--font-heading, serif);
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--color-accent-gold, #d4af37);
+      }
+
+      .rating-label {
+        font-size: 0.78rem;
+        color: var(--color-text-muted, #9ca3af);
+        transition: color 0.2s ease;
+      }
+    }
+  }
+
+  /* ================= 3 MEJORES OPINIONES DE CATADORES ================= */
+  .top-reviews-section {
+    background: linear-gradient(135deg, rgba(20, 20, 20, 0.8) 0%, rgba(12, 12, 12, 0.9) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+    .top-reviews-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+
+        .header-star-icon {
+          color: var(--color-accent-gold, #d4af37);
+          font-size: 0.9rem;
+        }
+
+        .header-title {
+          font-family: var(--font-heading, serif);
+          font-size: 0.82rem;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          color: #e5e5e5;
+          font-weight: 600;
+        }
+      }
+
+      .header-see-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.75rem;
+        color: var(--color-accent-gold, #d4af37);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+
+        &:hover {
+          color: #ffffff;
+          transform: translateX(2px);
+        }
+      }
+    }
+
+    .top-reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+
+      @media (max-width: 900px) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini-review-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.2s ease;
+
+      &:hover {
+        border-color: rgba(212, 175, 55, 0.25);
+        background: rgba(212, 175, 55, 0.03);
+      }
+
+      .mini-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+
+        .mini-avatar {
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          background: #1a160d;
+          border: 1px solid var(--color-accent-gold, #d4af37);
+          color: var(--color-accent-gold, #d4af37);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.68rem;
+          font-weight: 700;
+          flex-shrink: 0;
+          font-family: var(--font-heading, serif);
+        }
+
+        .mini-author-meta {
+          flex: 1;
+          min-width: 0;
+
+          .mini-name-row {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+
+            .mini-name {
+              font-size: 0.78rem;
+              font-weight: 600;
+              color: #ffffff;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+
+            .mini-verified-badge {
+              font-size: 0.65rem;
+              color: var(--color-accent-gold, #d4af37);
+            }
+          }
+
+          .mini-city {
+            display: block;
+            font-size: 0.68rem;
+            color: var(--color-text-muted, #9ca3af);
+          }
+        }
+
+        .mini-stars {
+          display: flex;
+          gap: 0.05rem;
+          flex-shrink: 0;
+
+          .mini-star {
+            font-size: 0.72rem;
+            color: #333333;
+
+            &.filled {
+              color: #f59e0b;
+            }
+          }
+        }
+      }
+
+      .mini-title {
+        font-family: var(--font-heading, serif);
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--color-accent-gold, #d4af37);
+        margin: 0 0 0.3rem 0;
+        line-height: 1.3;
+        text-transform: none;
+        letter-spacing: 0.2px;
+      }
+
+      .mini-comment {
+        font-size: 0.78rem;
+        color: #cccccc;
+        line-height: 1.45;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+    }
   }
 
   /* Especificaciones Neoclásicas (Pills) */

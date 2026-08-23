@@ -79,6 +79,21 @@
           <span class="product-category-sub" itemprop="category">{{ product()?.type || 'Whiskey de Granos Andinos' }}</span>
           <h1 class="product-title" id="product-title-heading">{{ product()?.name }}</h1>
 
+          <!-- BADGE DE CALIFICACIÓN 5 ESTRELLAS -->
+          <div class="product-header-rating">
+            <button type="button" (click)="scrollToReviews($event)" class="rating-header-link" title="Ver calificaciones y opiniones de clientes">
+              <div class="stars-gold" aria-label="Calificación 5 de 5 estrellas">
+                <span class="star">★</span>
+                <span class="star">★</span>
+                <span class="star">★</span>
+                <span class="star">★</span>
+                <span class="star">★</span>
+              </div>
+              <span class="rating-val">4.8</span>
+              <span class="rating-link-text">· Ver opiniones de catadores</span>
+            </button>
+          </div>
+
           <div class="price-container">
             @if (product()?.discount_price && product()?.discount_price! > 0) {
               <span class="price-discount">${{ product()?.discount_price | number:'1.2-2' }}</span>
@@ -301,6 +316,11 @@
 
       </div>
     </section>
+  }
+
+  <!-- SECCIÓN DE CALIFICACIONES Y OPINIONES DE CLIENTES -->
+  @if (product()) {
+    <app-product-reviews productSlug="whiskey-chillos-valley" [productId]="product()?.id" [productName]="product()?.name || 'Whiskey Chillos Valley'" />
   }
 </main>
 
