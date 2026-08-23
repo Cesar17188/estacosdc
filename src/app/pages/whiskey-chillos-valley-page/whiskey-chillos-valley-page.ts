@@ -107,12 +107,21 @@ export class WhiskeyChillosValleyPage implements OnInit {
     } finally {
       this.isLoading.set(false);
 
-      // Desplazamiento automático si se navega con el hash #opiniones
+      if (typeof window !== 'undefined') {
+        // Si no hay hash en la URL, asegurarse de que la vista inicie al tope superior
+        if (!window.location.hash || window.location.hash !== '#opiniones') {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
+      }
+
+      // Desplazamiento automático solo si se navega explícitamente con el hash #opiniones
       this.route.fragment.subscribe(fragment => {
         if (fragment === 'opiniones') {
           setTimeout(() => {
             this.scrollToReviews();
           }, 350);
+        } else if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         }
       });
     }

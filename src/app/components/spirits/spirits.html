@@ -78,6 +78,19 @@
                 <span class="vitrina-category" itemprop="category">{{ spirit.category }}</span>
                 <h3 class="vitrina-title" itemprop="name">{{ spirit.name }}</h3>
 
+                <!-- CALIFICACIÓN DE 5 ESTRELLAS -->
+                <div class="vitrina-rating-badge" [attr.aria-label]="'Calificación ' + getSpiritRating(spirit).average + ' de 5 estrellas'">
+                  <div class="stars-gold">
+                    <span class="star">★</span>
+                    <span class="star">★</span>
+                    <span class="star">★</span>
+                    <span class="star">★</span>
+                    <span class="star">★</span>
+                  </div>
+                  <span class="rating-score">{{ getSpiritRating(spirit).average | number:'1.1-1' }}</span>
+                  <span class="rating-count">({{ getSpiritRating(spirit).count }} reseñas)</span>
+                </div>
+
                 <!-- MINI ESPECIFICACIONES DE CATA -->
                 <div class="vitrina-specs-row">
                   <span class="vitrina-spec-pill">{{ getSpiritAbv(spirit) }}</span>
