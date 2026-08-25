@@ -1,8 +1,8 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, OnInit, computed } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { CartService } from '../../services/cart';
-import { SupabaseService } from '../../services/supabase';
+import { SupabaseService, ProductReview } from '../../services/supabase';
 
 import { ProductReviews } from '../../components/product-reviews/product-reviews';
 
@@ -47,10 +47,25 @@ export class WhiskyRealAudienciaPage implements OnInit {
   route = inject(ActivatedRoute);
 
   product = signal<SpiritProduct | null>(null);
+  reviews = signal<ProductReview[]>([]);
   isLoading = signal<boolean>(true);
   toastMessage = signal<string | null>(null);
   quantity = signal<number>(1);
   activeTab = signal<'notas' | 'proceso' | 'maridaje'>('notas');
+
+  // Cálculos de Calificación Agregada (Schema.org / AEO)
+  reviewsCount = computed(() => this.reviews().length);
+  ratingValue = computed(() => {
+    const list = this.reviews();
+    if (list.length === 0) return 4.9;
+    const sum = list.reduce((acc, r) => acc + r.rating, 0);
+    return Math.round((sum / list.length) * 10) / 10;
+  });
+  topReviews = computed(() => {
+    return [...this.reviews()]
+      .sort((a, b) => b.rating - a.rating || (b.helpful_count || 0) - (a.helpful_count || 0))
+      .slice(0, 5);
+  });
 
   // Datos base enriquecidos para Whisky Real Audiencia
   defaultWhiskyRealAudiencia: SpiritProduct = {
@@ -75,8 +90,13 @@ export class WhiskyRealAudienciaPage implements OnInit {
     try {
       this.isLoading.set(true);
       
-      // Consumo directo del servicio de Supabase para obtener la información de Whisky Real Audiencia
-      const dbWhisky = await this.supabaseService.getWhiskyRealAudiencia();
+      // Consumo directo del servicio de Supabase para obtener la información de Whisky Real Audiencia y sus opiniones
+      const [dbWhisky, reviewsData] = await Promise.all([
+        this.supabaseService.getWhiskyRealAudiencia(),
+        this.supabaseService.getProductReviews('whisky-real-audiencia')
+      ]);
+
+      this.reviews.set(reviewsData || []);
 
       if (dbWhisky) {
         this.product.set({

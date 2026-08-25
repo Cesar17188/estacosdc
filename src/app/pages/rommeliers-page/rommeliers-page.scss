@@ -41,7 +41,7 @@ main {
       &::after {
         content: '/';
         margin-left: 0.5rem;
-        color: rgba(255, 255, 255, 0.3);
+        color: rgba(255, 255, 255, 0.65);
       }
 
       &:last-child::after {

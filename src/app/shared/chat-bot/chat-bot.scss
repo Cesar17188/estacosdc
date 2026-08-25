@@ -436,7 +436,7 @@
 }
 
 .chat-input::placeholder {
-  color: #6b7280;
+  color: #9ca3af;
   font-size: 0.82rem;
 }
 
@@ -461,14 +461,14 @@
 
 .btn-send:disabled {
   background-color: var(--cb-border);
-  color: #6b7280;
+  color: #9ca3af;
   cursor: not-allowed;
 }
 
 .chat-footer-note {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   text-align: center;
-  color: #6b7280;
+  color: #9ca3af;
   margin-top: 0.4rem;
 }
 

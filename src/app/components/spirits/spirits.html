@@ -110,11 +110,50 @@
                 <div itemprop="brand" itemscope itemtype="https://schema.org/Brand" style="display:none;">
                   <meta itemprop="name" content="Estancos Distilling Co." />
                 </div>
+                <div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating" style="display:none;">
+                  <meta itemprop="ratingValue" [content]="getSpiritRating(spirit).average" />
+                  <meta itemprop="reviewCount" [content]="getSpiritRating(spirit).count" />
+                  <meta itemprop="bestRating" content="5" />
+                  <meta itemprop="worstRating" content="1" />
+                </div>
                 @if (spirit.price) {
                   <div itemprop="offers" itemscope itemtype="https://schema.org/Offer" style="display:none;">
                     <meta itemprop="price" [content]="spirit.price" />
                     <meta itemprop="priceCurrency" content="USD" />
                     <meta itemprop="availability" content="https://schema.org/InStock" />
+                    <meta itemprop="seller" content="Estancos Distilling Co." />
+
+                    <!-- POLÍTICA DE ENVÍOS (SHIPPING DETAILS - FICHA COMERCIANTE GOOGLE) -->
+                    <div itemprop="shippingDetails" itemscope itemtype="https://schema.org/OfferShippingDetails">
+                      <div itemprop="shippingRate" itemscope itemtype="https://schema.org/MonetaryAmount">
+                        <meta itemprop="value" content="5.00" />
+                        <meta itemprop="currency" content="USD" />
+                      </div>
+                      <div itemprop="shippingDestination" itemscope itemtype="https://schema.org/DefinedRegion">
+                        <meta itemprop="addressCountry" content="EC" />
+                      </div>
+                      <div itemprop="deliveryTime" itemscope itemtype="https://schema.org/ShippingDeliveryTime">
+                        <div itemprop="handlingTime" itemscope itemtype="https://schema.org/QuantitativeValue">
+                          <meta itemprop="minValue" content="1" />
+                          <meta itemprop="maxValue" content="5" />
+                          <meta itemprop="unitCode" content="d" />
+                        </div>
+                        <div itemprop="transitTime" itemscope itemtype="https://schema.org/QuantitativeValue">
+                          <meta itemprop="minValue" content="1" />
+                          <meta itemprop="maxValue" content="4" />
+                          <meta itemprop="unitCode" content="d" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- POLÍTICA DE DEVOLUCIONES (MERCHANT RETURN POLICY - FICHA COMERCIANTE GOOGLE) -->
+                    <div itemprop="hasMerchantReturnPolicy" itemscope itemtype="https://schema.org/MerchantReturnPolicy">
+                      <meta itemprop="applicableCountry" content="EC" />
+                      <meta itemprop="returnPolicyCategory" content="https://schema.org/MerchantReturnFiniteReturnWindow" />
+                      <meta itemprop="merchantReturnDays" content="15" />
+                      <meta itemprop="returnMethod" content="https://schema.org/ReturnByMail" />
+                      <meta itemprop="returnFees" content="https://schema.org/FreeReturn" />
+                    </div>
                   </div>
                 }
 

@@ -35,18 +35,18 @@
 }
 
 :root {
-  /* Paleta de Colores */
+  /* Paleta de Colores con Alto Contraste WCAG 2.1 AA / AAA */
   --color-bg-base: #0a0a0a;          /* Fondo principal más oscuro */
   --color-bg-surface: #121212;       /* Fondo para tarjetas, header, modales */
   --color-bg-surface-light: #1a1a1a; /* Estados hover en menús */
-  --color-border: #2a2a2a;           /* Líneas divisorias sutiles */
+  --color-border: #333333;           /* Líneas divisorias nítidas */
 
-  --color-accent-gold: #d4af37;      /* Dorado premium / Ámbar */
-  --color-accent-hover: #b5952f;     /* Dorado oscuro para interacciones */
+  --color-accent-gold: #e5b945;      /* Dorado luminoso de alto contraste (>10:1) */
+  --color-accent-hover: #f3cb5b;     /* Dorado brillante para hover */
 
-  --color-text-main: #f4f4f4;        /* Texto principal (blanco roto para no cansar la vista) */
-  --color-text-muted: #9ca3af;       /* Texto secundario (descripciones, notas) */
-  --color-text-dark: #121212;        /* Texto oscuro (para ir sobre fondos dorados) */
+  --color-text-main: #ffffff;        /* Texto principal blanco puro (contraste 21:1) */
+  --color-text-muted: #d1d5db;       /* Texto secundario claro de alto contraste (>13:1) */
+  --color-text-dark: #0a0a0a;        /* Texto ultra oscuro para fondos dorados (>10:1) */
 
   /* Tipografía con Fallbacks Optimizados para Cero CLS */
   --font-heading: 'Cinzel', 'Cinzel-Fallback', Georgia, serif;
@@ -185,4 +185,17 @@ a {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-accent-gold);
+}
+
+/* 8. Accesibilidad y Estructura de Encabezados (Screen Readers / SEO) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

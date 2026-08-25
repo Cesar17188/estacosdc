@@ -1,5 +1,13 @@
 <section class="visit-section section-padding" aria-labelledby="visit-title" itemscope
   itemtype="https://schema.org/Distillery">
+  <!-- METADATOS LOCAL BUSINESS / EMPRESA LOCAL GOOGLE -->
+  <meta itemprop="telephone" content="+593998581721" />
+  <meta itemprop="priceRange" content="$$" />
+  <meta itemprop="servesCuisine" content="Cata de Destilados, Ron Añejo, Whisky Single Malt, Maridaje Ecuatoriano" />
+  <meta itemprop="url" content="https://estancosdc.com/visitas" />
+  <meta itemprop="currenciesAccepted" content="USD" />
+  <meta itemprop="paymentAccepted" content="Cash, Credit Card, Bank Transfer" />
+
   <div class="container">
 
     <div class="visit-grid">
@@ -31,8 +39,10 @@
 
         <div class="info-container">
 
-          <!-- AEO: Marcado Schema para Dirección Postal (Vital para SEO Local) -->
+          <!-- AEO: Marcado Schema para Dirección Postal (Vital para SEO Local / Organización) -->
           <div class="info-block" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+            <meta itemprop="addressCountry" content="EC" />
+            <meta itemprop="postalCode" content="170804" />
             <div class="info-icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor" stroke-width="1.5">
@@ -42,11 +52,11 @@
               </svg>
             </div>
             <div class="info-text">
-              <h4>Ubicación</h4>
+              <h3>Ubicación</h3>
               <p>
                 <span itemprop="streetAddress">Destilería Estancos, Ushimana 2</span><br>
                 <span itemprop="addressLocality">Valle de los Chillos</span>, <span
-                  itemprop="addressRegion">Quito</span>
+                  itemprop="addressRegion">Quito</span>, <span itemprop="addressCountry">Ecuador</span> (CP: <span itemprop="postalCode">170804</span>)
               </p>
             </div>
           </div>
@@ -61,7 +71,7 @@
               </svg>
             </div>
             <div class="info-text">
-              <h4>Horarios de Visita</h4>
+              <h3>Horarios de Visita</h3>
               <p>
                 <!-- La etiqueta <time> con datetime estandarizado es leída directamente por Google Maps y Search -->
                 <time itemprop="openingHours" datetime="Th,Fr,Sa 12:00-18:00">Jueves a Sábado: 12:00 PM – 6:00

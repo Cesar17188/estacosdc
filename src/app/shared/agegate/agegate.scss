@@ -154,10 +154,12 @@
       .dob-input::-webkit-outer-spin-button,
       .dob-input::-webkit-inner-spin-button {
         -webkit-appearance: none;
+        appearance: none;
         margin: 0;
       }
       .dob-input[type=number] {
         -moz-appearance: textfield;
+        appearance: textfield;
       }
 
       .btn-enter {
@@ -200,7 +202,7 @@
       .disclaimer {
         margin-top: 2rem;
         font-size: 0.75rem;
-        color: #666;
+        color: var(--color-text-muted, #d1d5db);
         letter-spacing: 1px;
         text-transform: uppercase;
       }

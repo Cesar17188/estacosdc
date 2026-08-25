@@ -1,5 +1,17 @@
 <!-- AEO: role="contentinfo" es vital para la accesibilidad. Se declara la entidad Organización para todo el bloque -->
 <footer class="estancos-footer" role="contentinfo" itemscope itemtype="https://schema.org/Organization">
+  <!-- METADATOS GLOBALES DE ORGANIZACIÓN / LOCAL BUSINESS -->
+  <meta itemprop="url" content="https://estancosdc.com" />
+  <meta itemprop="telephone" content="+593998581721" />
+  <meta itemprop="email" content="estancos.d.c@outlook.com" />
+  <div itemprop="address" itemscope itemtype="https://schema.org/PostalAddress" style="display:none;">
+    <meta itemprop="streetAddress" content="Pje. Juan Manuel Yanchapaxi, San José de Tipán, Ushimana 2" />
+    <meta itemprop="addressLocality" content="Quito" />
+    <meta itemprop="addressRegion" content="Pichincha" />
+    <meta itemprop="postalCode" content="170804" />
+    <meta itemprop="addressCountry" content="EC" />
+  </div>
+
   <div class="container">
 
     <!-- Grid Superior del Footer -->
@@ -8,7 +20,7 @@
       <!-- Columna 1: Marca y Tripletas -->
       <div class="brand-col">
         <!-- AEO: itemprop="name" consolida el nombre oficial en cada página -->
-        <h3 class="logo-text" itemprop="name">Estancos Distilling Company</h3>
+        <p class="logo-text" itemprop="name">Estancos Distilling Company</p>
         <p class="slogan" aria-hidden="true">El arte en cada gota</p>
 
         <!-- AEO: Tripletas semánticas inyectadas como descripción oficial -->
@@ -24,7 +36,7 @@
 
       <!-- Columna 2: Navegación (Transformada a routerLink para Angular SPA) -->
       <nav class="footer-nav" aria-label="Navegación del pie de página">
-        <h4 class="footer-heading">Explorar</h4>
+        <p class="footer-heading">Explorar</p>
         <ul>
           <li><a routerLink="/" title="Ir al inicio">Inicio</a></li>
           <li><a routerLink="/espiritus" title="Catálogo de espíritus y licores">Espíritus</a></li>
@@ -36,7 +48,7 @@
 
       <!-- Columna 3: Redes Sociales y Knowledge Graph -->
       <div class="social-col">
-        <h4 class="footer-heading">Conéctate</h4>
+        <p class="footer-heading">Conéctate</p>
         <div class="social-links" aria-label="Redes sociales de Estancos">
 
           <!-- Email (Punto de contacto) -->

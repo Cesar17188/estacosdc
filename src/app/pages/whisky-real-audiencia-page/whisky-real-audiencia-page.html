@@ -34,6 +34,32 @@
     <meta itemprop="name" content="Estancos Distilling Co." />
   </div>
 
+  <!-- CALIFICACIÓN AGREGADA (AGGREGATE RATING) SCHEMA.ORG PARA GOOGLE RICH RESULTS -->
+  @if (reviewsCount() > 0) {
+  <div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating" style="display:none;">
+    <meta itemprop="ratingValue" [content]="ratingValue()" />
+    <meta itemprop="reviewCount" [content]="reviewsCount()" />
+    <meta itemprop="bestRating" content="5" />
+    <meta itemprop="worstRating" content="1" />
+  </div>
+
+  <!-- OPINIONES INDIVIDUALES (REVIEWS) PARA SCHEMA.ORG -->
+  @for (rev of topReviews(); track rev.id) {
+  <div itemprop="review" itemscope itemtype="https://schema.org/Review" style="display:none;">
+    <div itemprop="author" itemscope itemtype="https://schema.org/Person">
+      <meta itemprop="name" [content]="rev.customer_name" />
+    </div>
+    <div itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating">
+      <meta itemprop="ratingValue" [content]="rev.rating" />
+      <meta itemprop="bestRating" content="5" />
+      <meta itemprop="worstRating" content="1" />
+    </div>
+    <meta itemprop="reviewBody" [content]="rev.comment" />
+    <meta itemprop="datePublished" [content]="rev.created_at" />
+  </div>
+  }
+  }
+
   @if (product()) {
     <div itemprop="offers" itemscope itemtype="https://schema.org/Offer" style="display:none;">
       <meta itemprop="price" [content]="product()?.discount_price || product()?.price" />
@@ -41,6 +67,38 @@
       <meta itemprop="availability" content="https://schema.org/InStock" />
       <meta itemprop="itemCondition" content="https://schema.org/NewCondition" />
       <meta itemprop="seller" content="Estancos Distilling Co." />
+
+      <!-- POLÍTICA DE ENVÍOS (SHIPPING DETAILS - FICHA COMERCIANTE GOOGLE) -->
+      <div itemprop="shippingDetails" itemscope itemtype="https://schema.org/OfferShippingDetails">
+        <div itemprop="shippingRate" itemscope itemtype="https://schema.org/MonetaryAmount">
+          <meta itemprop="value" content="5.00" />
+          <meta itemprop="currency" content="USD" />
+        </div>
+        <div itemprop="shippingDestination" itemscope itemtype="https://schema.org/DefinedRegion">
+          <meta itemprop="addressCountry" content="EC" />
+        </div>
+        <div itemprop="deliveryTime" itemscope itemtype="https://schema.org/ShippingDeliveryTime">
+          <div itemprop="handlingTime" itemscope itemtype="https://schema.org/QuantitativeValue">
+            <meta itemprop="minValue" content="1" />
+            <meta itemprop="maxValue" content="5" />
+            <meta itemprop="unitCode" content="d" />
+          </div>
+          <div itemprop="transitTime" itemscope itemtype="https://schema.org/QuantitativeValue">
+            <meta itemprop="minValue" content="1" />
+            <meta itemprop="maxValue" content="4" />
+            <meta itemprop="unitCode" content="d" />
+          </div>
+        </div>
+      </div>
+
+      <!-- POLÍTICA DE DEVOLUCIONES (MERCHANT RETURN POLICY - FICHA COMERCIANTE GOOGLE) -->
+      <div itemprop="hasMerchantReturnPolicy" itemscope itemtype="https://schema.org/MerchantReturnPolicy">
+        <meta itemprop="applicableCountry" content="EC" />
+        <meta itemprop="returnPolicyCategory" content="https://schema.org/MerchantReturnFiniteReturnWindow" />
+        <meta itemprop="merchantReturnDays" content="15" />
+        <meta itemprop="returnMethod" content="https://schema.org/ReturnByMail" />
+        <meta itemprop="returnFees" content="https://schema.org/FreeReturn" />
+      </div>
     </div>
   }
 
@@ -82,18 +140,18 @@
           <span class="product-category-sub" itemprop="category">{{ product()?.type || 'Whisky Andino Single Malt' }}</span>
           <h1 class="product-title" id="product-title-heading">{{ product()?.name }}</h1>
 
-          <!-- BADGE DE CALIFICACIÓN 5 ESTRELLAS -->
+          <!-- BADGE DE CALIFICACIÓN 5 ESTRELLAS DINÁMICA -->
           <div class="product-header-rating">
             <button type="button" (click)="scrollToReviews($event)" class="rating-header-link" title="Ver calificaciones y opiniones de clientes">
-              <div class="stars-gold" aria-label="Calificación 5 de 5 estrellas">
-                <span class="star">★</span>
-                <span class="star">★</span>
-                <span class="star">★</span>
-                <span class="star">★</span>
-                <span class="star">★</span>
+              <div class="stars-gold" [attr.aria-label]="'Calificación ' + ratingValue() + ' de 5 estrellas'">
+                <span class="star" [class.filled]="ratingValue() >= 1">★</span>
+                <span class="star" [class.filled]="ratingValue() >= 2">★</span>
+                <span class="star" [class.filled]="ratingValue() >= 3">★</span>
+                <span class="star" [class.filled]="ratingValue() >= 4">★</span>
+                <span class="star" [class.filled]="ratingValue() >= 4.7">★</span>
               </div>
-              <span class="rating-val">4.9</span>
-              <span class="rating-link-text">· Ver opiniones de catadores</span>
+              <span class="rating-val">{{ ratingValue() | number:'1.1-1' }}</span>
+              <span class="rating-link-text">· {{ reviewsCount() }} {{ reviewsCount() === 1 ? 'opinión' : 'opiniones' }} de catadores</span>
             </button>
           </div>
 
@@ -193,6 +251,7 @@
     <!-- SECCIÓN INTERACTIVA DE PESTAÑAS DETALLADAS (AEO ENRIQUECIDO) -->
     <section class="details-tabs-section" aria-label="Información detallada del producto">
       <div class="container">
+        <h2 class="sr-only">Notas Sensoriales, Proceso y Maridaje de Whisky Real Audiencia</h2>
 
         <!-- CABECERA DE PESTAÑAS -->
         <div class="tabs-header" role="tablist">

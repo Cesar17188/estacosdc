@@ -12,17 +12,38 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
+// Habilitar lectura de proxies inversos (Vercel, Cloudflare, Nginx, AWS, Heroku)
+app.enable('trust proxy');
+
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * 1. Redirección HTTP a HTTPS y Encabezados de Seguridad (HSTS / Web Security)
  */
+app.use((req, res, next) => {
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const host = req.headers.host || '';
+
+  // Redirigir permanentemente (301) cualquier tráfico no seguro a HTTPS en producción
+  if (
+    process.env['NODE_ENV'] === 'production' &&
+    forwardedProto &&
+    forwardedProto !== 'https' &&
+    !host.includes('localhost') &&
+    !host.includes('127.0.0.1')
+  ) {
+    return res.redirect(301, `https://${host}${req.url}`);
+  }
+
+  // Encabezados de Seguridad Web
+  res.setHeader(
+    'Strict-Transport-Security',
+    'max-age=31536000; includeSubDomains; preload'
+  );
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  next();
+});
 
 /**
  * Serve static files from /browser
