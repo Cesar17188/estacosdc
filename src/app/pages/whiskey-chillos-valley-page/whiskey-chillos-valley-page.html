@@ -59,11 +59,14 @@
           <div class="media-frame">
             <span class="badge-tag">Edición Granos del Valle</span>
             <img
-              [src]="product()?.image_url"
+              [src]="getOptimizedImageUrl(product()?.image_url, 800, 85)"
               [alt]="'Botella de ' + (product()?.name || 'Whiskey Chillos Valley Grain') + ' - Granos Andinos de Altitud'"
               class="product-featured-img"
-              loading="lazy"
+              loading="eager"
+              fetchpriority="high"
               decoding="async"
+              width="600"
+              height="750"
               itemprop="image"
               (error)="onImageError($event)"
             >

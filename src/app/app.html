@@ -12,6 +12,14 @@
 
 <!-- Mostrar Footer y ChatBot SOLO si NO estamos en una ruta de admin -->
 @if (!isAdminRoute()) {
-  <app-footer></app-footer>
-  <app-chat-bot></app-chat-bot>
+  @defer (on viewport) {
+    <app-footer></app-footer>
+  } @placeholder {
+    <div style="min-height: 120px;"></div>
+  }
+
+  @defer (on idle) {
+    <app-chat-bot></app-chat-bot>
+  }
 }
+

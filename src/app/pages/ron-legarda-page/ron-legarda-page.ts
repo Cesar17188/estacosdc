@@ -167,6 +167,18 @@ export class RonLegardaPage implements OnInit {
     }
   }
 
+  /**
+   * Transforma URLs de Supabase Storage para solicitar imágenes redimensionadas y optimizadas
+   */
+  getOptimizedImageUrl(url: string | undefined, width = 800, quality = 85): string {
+    if (!url) return '';
+    if (url.includes('/storage/v1/object/public/')) {
+      const renderUrl = url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/');
+      return `${renderUrl}?width=${width}&quality=${quality}&resize=contain`;
+    }
+    return url;
+  }
+
   onImageError(event: Event) {
     const target = event.target as HTMLImageElement;
     target.src = 'https://images.unsplash.com/photo-1527281400683-1aae777175f8?q=80&w=1000&auto=format&fit=crop';

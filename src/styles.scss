@@ -2,8 +2,24 @@
    ESTANCOS DISTILLING COMPANY - ESTILOS GLOBALES
    ========================================================================== */
 
-/* 1. Importación de Fuentes Premium */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap](https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap');
+/* 1. Anulaciones de Métricas de Fuente de Reserva (Font Metric Overrides para CLS = 0) */
+@font-face {
+  font-family: 'Cinzel-Fallback';
+  src: local('Georgia'), local('Times New Roman'), local('serif');
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  size-adjust: 102%;
+}
+
+@font-face {
+  font-family: 'Montserrat-Fallback';
+  src: local('Arial'), local('Helvetica'), local('sans-serif');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 99%;
+}
 
 /* 2. Variables Globales (Design System) */
 :host {
@@ -32,12 +48,12 @@
   --color-text-muted: #9ca3af;       /* Texto secundario (descripciones, notas) */
   --color-text-dark: #121212;        /* Texto oscuro (para ir sobre fondos dorados) */
 
-  /* Tipografía */
-  --font-heading: 'Cinzel', serif;
-  --font-body: 'Montserrat', sans-serif;
+  /* Tipografía con Fallbacks Optimizados para Cero CLS */
+  --font-heading: 'Cinzel', 'Cinzel-Fallback', Georgia, serif;
+  --font-body: 'Montserrat', 'Montserrat-Fallback', Arial, sans-serif;
 
-  /* Transiciones */
-  --transition-smooth: all 0.3s ease-in-out;
+  /* Transiciones optimizadas por GPU sin disparar reflow */
+  --transition-smooth: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
 }
 
 /* 3. Reset y Normalización */

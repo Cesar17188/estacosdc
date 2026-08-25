@@ -217,6 +217,18 @@ export class Spirits implements OnInit {
     return '/espiritus';
   }
 
+  /**
+   * Transforma URLs de Supabase Storage para solicitar imágenes redimensionadas y optimizadas
+   */
+  getOptimizedImageUrl(url: string | undefined, width = 500, quality = 85): string {
+    if (!url) return '';
+    if (url.includes('/storage/v1/object/public/')) {
+      const renderUrl = url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/');
+      return `${renderUrl}?width=${width}&quality=${quality}&resize=contain`;
+    }
+    return url;
+  }
+
   onImageError(event: Event, spiritName?: string) {
     const target = event.target as HTMLImageElement;
     if (target.getAttribute('data-failed')) {

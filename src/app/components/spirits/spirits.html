@@ -62,11 +62,14 @@
 
                 <div class="vitrina-image-container">
                   <img
-                    [src]="spirit.image_url"
+                    [src]="getOptimizedImageUrl(spirit.image_url, 500, 85)"
                     [alt]="'Vitrina de ' + spirit.name + ' - Licor artesanal de altura'"
                     class="vitrina-bottle-img"
-                    loading="eager"
+                    [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+                    [attr.fetchpriority]="i === 0 ? 'high' : 'auto'"
                     decoding="async"
+                    width="350"
+                    height="450"
                     itemprop="image"
                     (error)="onImageError($event, spirit.name)"
                   >

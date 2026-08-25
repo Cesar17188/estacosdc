@@ -45,9 +45,16 @@
               <div class="roman-numeral-tag" aria-hidden="true">
                 {{ i === 0 ? 'N° I' : i === 1 ? 'N° II' : i === 2 ? 'N° III' : 'N° ' + (i + 1) }}
               </div>
-              <img [src]="product.image_url" [alt]="'Botella de ' + product.name + ' - Destilado Andino'"
-                class="product-item-img" loading="lazy" decoding="async" itemprop="image"
-                (error)="onImageError($event)">
+              <img [src]="getOptimizedImageUrl(product.image_url, 600, 85)"
+                [alt]="'Botella de ' + product.name + ' - Destilado Andino'"
+                class="product-item-img"
+                [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+                [attr.fetchpriority]="i === 0 ? 'high' : 'auto'"
+                decoding="async"
+                width="500"
+                height="650"
+                itemprop="image"
+                (error)="onImageError($event, product.name)">
             </div>
           </div>
 

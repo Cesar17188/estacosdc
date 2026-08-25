@@ -26,5 +26,31 @@
         ]
       }
     }
+  ],
+  "dataGroups": [
+    {
+      "name": "supabase-storage-images",
+      "urls": [
+        "https://qgbwjkjgnyaynctlqxvq.supabase.co/storage/v1/**"
+      ],
+      "cacheConfig": {
+        "maxSize": 150,
+        "maxAge": "30d",
+        "strategy": "performance",
+        "timeout": "3s"
+      }
+    },
+    {
+      "name": "external-fallback-images",
+      "urls": [
+        "https://images.unsplash.com/**"
+      ],
+      "cacheConfig": {
+        "maxSize": 50,
+        "maxAge": "30d",
+        "strategy": "performance",
+        "timeout": "3s"
+      }
+    }
   ]
 }

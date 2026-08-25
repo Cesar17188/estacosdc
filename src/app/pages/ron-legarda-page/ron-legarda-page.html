@@ -51,9 +51,15 @@
       <div class="product-media-col">
         <div class="media-frame">
           <span class="badge-tag">Edición Especial Andina</span>
-          <img [src]="product()?.image_url"
+          <img [src]="getOptimizedImageUrl(product()?.image_url, 800, 85)"
             [alt]="'Botella de ' + (product()?.name || 'Ron Estancos Legarda') + ' - Añejado a 2500 msnm'"
-            class="product-featured-img" loading="lazy" decoding="async" itemprop="image"
+            class="product-featured-img"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            width="600"
+            height="750"
+            itemprop="image"
             (error)="onImageError($event)">
           <div class="altitude-stamp" title="Añejado a 2500 metros sobre el nivel del mar en los Andes">
             <span class="stamp-number">2500</span>

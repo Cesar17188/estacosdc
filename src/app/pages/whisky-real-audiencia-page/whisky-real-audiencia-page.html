@@ -59,11 +59,14 @@
           <div class="media-frame">
             <span class="badge-tag">Selección Reserva Andina</span>
             <img
-              [src]="product()?.image_url"
+              [src]="getOptimizedImageUrl(product()?.image_url, 800, 85)"
               [alt]="'Botella de ' + (product()?.name || 'Whisky Real Audiencia') + ' - Single Malt de Altura'"
               class="product-featured-img"
-              loading="lazy"
+              loading="eager"
+              fetchpriority="high"
               decoding="async"
+              width="600"
+              height="750"
               itemprop="image"
               (error)="onImageError($event)"
             >

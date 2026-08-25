@@ -142,6 +142,9 @@
 }
 
 .catalog-item-section {
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 650px;
   padding: 3.5rem 1rem;
   border: none !important;
   border-bottom: none !important;
