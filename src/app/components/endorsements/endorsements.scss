@@ -1,0 +1,354 @@
+/* ==========================================================================
+   FRANJA REPRESENTATIVA DE AVALES Y RECONOCIMIENTOS (AEO / TRUST STRIP)
+   ========================================================================== */
+
+.endorsements-strip {
+  position: relative;
+  background: linear-gradient(180deg, rgba(14, 14, 14, 0.98) 0%, rgba(8, 8, 8, 1) 100%);
+  border-top: 1px solid rgba(229, 185, 69, 0.25);
+  border-bottom: 1px solid rgba(229, 185, 69, 0.25);
+  padding: 4rem 0 3.5rem 0;
+  overflow: hidden;
+  box-shadow: inset 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 -20px 40px rgba(0, 0, 0, 0.6);
+
+  /* Destellos luminosos de fondo */
+  .strip-glow-accent {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(229, 185, 69, 0.08) 0%, rgba(229, 185, 69, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+
+    &.strip-glow-left {
+      top: -100px;
+      left: -100px;
+    }
+
+    &.strip-glow-right {
+      bottom: -100px;
+      right: -100px;
+    }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* 1. Header de la Franja */
+.strip-header {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto 3rem auto;
+
+  .strip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 1rem;
+    background: rgba(229, 185, 69, 0.1);
+    border: 1px solid rgba(229, 185, 69, 0.3);
+    border-radius: 9999px;
+    color: var(--color-accent-gold);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    backdrop-filter: blur(8px);
+
+    svg {
+      color: var(--color-accent-gold);
+    }
+  }
+
+  .strip-title {
+    font-size: 1.85rem;
+    font-family: var(--font-heading);
+    color: var(--color-text-main);
+    letter-spacing: 2px;
+    margin-bottom: 0.75rem;
+    line-height: 1.25;
+
+    @media (min-width: 768px) {
+      font-size: 2.25rem;
+    }
+  }
+
+  .strip-subtitle {
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin-bottom: 0;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* 2. Grid de Tarjetas de Avales */
+.endorsements-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* 3. Tarjeta Individual de Aval */
+.endorsement-card {
+  position: relative;
+  background: rgba(20, 20, 20, 0.85);
+  border: 1px solid rgba(229, 185, 69, 0.2);
+  border-radius: 12px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: rgba(229, 185, 69, 0.5);
+    box-shadow: 0 15px 35px rgba(229, 185, 69, 0.12), 0 0 20px rgba(0, 0, 0, 0.5);
+
+    .logo-wrapper {
+      border-color: rgba(229, 185, 69, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 15px rgba(229, 185, 69, 0.15);
+
+      &.light-bg {
+        background: #ffffff;
+        border-color: rgba(229, 185, 69, 0.8);
+        box-shadow: 0 0 20px rgba(229, 185, 69, 0.35);
+      }
+    }
+  }
+
+  .card-main-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+
+    @media (min-width: 480px) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  /* Logo con contenedor refinado */
+  .logo-wrapper {
+    flex-shrink: 0;
+    width: 140px;
+    height: 90px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    transition: var(--transition-smooth);
+
+    &.light-bg {
+      background: #f4f5f7;
+      border: 1px solid rgba(229, 185, 69, 0.45);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.3);
+
+      .endorsement-logo {
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+      }
+    }
+
+    .endorsement-logo {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+    }
+  }
+
+  .card-title-group {
+    flex: 1;
+
+    .card-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+
+      .badge-tag {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        background: rgba(229, 185, 69, 0.18);
+        color: var(--color-accent-gold);
+        padding: 0.2rem 0.55rem;
+        border-radius: 4px;
+        border: 1px solid rgba(229, 185, 69, 0.3);
+      }
+
+      .scope-tag {
+        font-size: 0.7rem;
+        font-weight: 500;
+        background: rgba(255, 255, 255, 0.06);
+        color: #9ca3af;
+        padding: 0.2rem 0.55rem;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    .card-org-name {
+      font-size: 1.25rem;
+      font-family: var(--font-heading);
+      color: var(--color-text-main);
+      margin: 0;
+      letter-spacing: 1px;
+      line-height: 1.3;
+    }
+  }
+
+  .card-description {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+  }
+}
+
+/* 4. Tripletas Semánticas (AEO Box) */
+.semantic-triplets-container {
+  background: rgba(10, 10, 10, 0.75);
+  border: 1px solid rgba(229, 185, 69, 0.15);
+  border-radius: 8px;
+  padding: 1rem 1.15rem;
+
+  .triplets-tag-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-accent-gold);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.75rem;
+
+    svg {
+      color: var(--color-accent-gold);
+    }
+  }
+
+  .triplets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .triplet-capsule {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    padding: 0.55rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+
+    @media (min-width: 600px) {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .node-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-right: 0.25rem;
+      font-weight: 500;
+    }
+
+    .triplet-subject {
+      color: var(--color-text-main);
+      strong {
+        color: #f3f4f6;
+        font-weight: 600;
+      }
+    }
+
+    .triplet-predicate {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--color-accent-gold);
+      font-size: 0.8rem;
+
+      .predicate-arrow {
+        color: var(--color-accent-gold);
+        font-size: 0.75rem;
+        opacity: 0.8;
+      }
+
+      em {
+        font-style: normal;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: rgba(229, 185, 69, 0.4);
+      }
+    }
+
+    .triplet-object {
+      color: var(--color-text-main);
+      strong {
+        color: #ffffff;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+/* 5. Footer de la Franja */
+.strip-footer {
+  text-align: center;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+  .footer-highlight {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+
+    .highlight-bullet {
+      color: var(--color-accent-gold);
+      font-size: 0.95rem;
+    }
+
+    strong {
+      color: var(--color-accent-gold);
+    }
+
+    em {
+      font-style: normal;
+      color: var(--color-text-main);
+      font-weight: 500;
+    }
+  }
+}
