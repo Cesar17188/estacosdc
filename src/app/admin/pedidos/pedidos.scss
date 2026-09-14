@@ -145,6 +145,9 @@
       .col-customer small { display: block; font-weight: 400; color: var(--crm-text-muted); font-size: 0.8rem; margin-top: 0.2rem; }
       .col-date { color: var(--crm-text-muted); font-size: 0.85rem; }
       .col-total { font-weight: 600; color: var(--crm-text-main); }
+      .total-primary-val { font-weight: 600; color: var(--crm-text-main); }
+      .badge-partial-abono { font-size: 0.75rem; color: var(--crm-accent); font-weight: 500; margin-top: 0.2rem; }
+      .badge-full-abono { font-size: 0.75rem; color: #10b981; font-weight: 500; margin-top: 0.2rem; }
 
       .btn-view {
         background: transparent; border: none; color: var(--crm-accent); cursor: pointer;
@@ -260,8 +263,21 @@
         color: var(--crm-text-main);
       }
       .item-name-cell { font-weight: 500; }
+      .tfoot-subrow td {
+        padding-top: 0.8rem;
+        border-top: 1px solid var(--crm-border);
+        border-bottom: none;
+        color: var(--crm-text-muted);
+        font-size: 0.88rem;
+      }
+      .tfoot-abono-row td {
+        padding-top: 0.4rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--crm-border);
+        font-size: 0.88rem;
+      }
       .tfoot-total td {
-        padding-top: 1.2rem;
+        padding-top: 0.8rem;
         border-bottom: none;
         border-top: 1px solid var(--crm-border);
         color: var(--crm-text-main);
@@ -330,6 +346,160 @@
         border-color: var(--crm-accent);
         color: var(--crm-accent);
         background-color: rgba(212, 175, 55, 0.05);
+      }
+
+      /* Tarjeta de Gestión de Abono */
+      .abono-card {
+        border-color: rgba(212, 175, 55, 0.25);
+        background: linear-gradient(180deg, rgba(35, 37, 48, 1) 0%, rgba(26, 27, 35, 0.95) 100%);
+      }
+
+      .abono-summary-box {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.4rem;
+        background-color: var(--crm-bg-base);
+        padding: 0.75rem 0.5rem;
+        border-radius: 6px;
+        border: 1px solid var(--crm-border);
+        margin-bottom: 1.2rem;
+        text-align: center;
+      }
+
+      .abono-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+
+      .abono-stat-label {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--crm-text-muted);
+      }
+
+      .abono-stat-val {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--crm-text-main);
+      }
+
+      .abono-stat-paid .abono-stat-val {
+        color: #10b981;
+      }
+
+      .abono-stat-pending .abono-stat-val {
+        color: #f59e0b;
+      }
+
+      .abono-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+
+      .abono-input-label {
+        font-size: 0.78rem;
+        color: var(--crm-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .abono-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .currency-prefix {
+        position: absolute;
+        left: 0.8rem;
+        color: var(--crm-accent);
+        font-weight: 700;
+        font-size: 1rem;
+        pointer-events: none;
+      }
+
+      .abono-input {
+        width: 100%;
+        background-color: var(--crm-bg-base);
+        border: 1px solid var(--crm-border);
+        color: var(--crm-text-main);
+        padding: 0.75rem 0.8rem 0.75rem 2rem;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 600;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .abono-input:focus {
+        border-color: var(--crm-accent);
+      }
+
+      .abono-quick-buttons {
+        display: flex;
+        gap: 0.4rem;
+      }
+
+      .btn-quick {
+        flex: 1;
+        background-color: rgba(255,255,255,0.04);
+        border: 1px solid var(--crm-border);
+        color: var(--crm-text-main);
+        padding: 0.45rem 0.4rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+      }
+
+      .btn-quick:hover {
+        border-color: var(--crm-accent);
+        color: var(--crm-accent);
+        background-color: rgba(212, 175, 55, 0.08);
+      }
+
+      .btn-quick-reset {
+        color: var(--crm-text-muted);
+      }
+
+      .btn-quick-reset:hover {
+        border-color: #ef4444;
+        color: #ef4444;
+        background-color: rgba(239, 68, 68, 0.08);
+      }
+
+      .btn-abono-save {
+        width: 100%;
+        background-color: var(--crm-accent);
+        color: #111;
+        border: none;
+        padding: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        font-size: 0.82rem;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+      }
+
+      .btn-abono-save:hover:not(:disabled) {
+        background-color: #e5be3c;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(212, 175, 55, 0.25);
+      }
+
+      .btn-abono-save:disabled {
+        background-color: var(--crm-border);
+        color: var(--crm-text-muted);
+        cursor: not-allowed;
       }
 
       /* Acciones de Estado */
@@ -513,6 +683,19 @@
           margin-bottom: 0.2rem !important;
         }
 
+        .invoice-meta-box .invoice-abono {
+          font-size: 0.85rem !important;
+          color: #059669 !important;
+          margin-bottom: 0.2rem !important;
+        }
+
+        .invoice-meta-box .invoice-saldo {
+          font-size: 0.9rem !important;
+          color: #b45309 !important;
+          font-weight: 700 !important;
+          margin-bottom: 0.2rem !important;
+        }
+
         /* SECCIONES Y TABLAS */
         .detail-section {
           background-color: transparent !important;
@@ -543,6 +726,20 @@
           color: #1f2937 !important;
           border-bottom: 1px solid #e5e7eb !important;
           padding: 0.6rem !important;
+        }
+
+        .tfoot-subrow td {
+          border-top: 1px solid #d1d5db !important;
+          border-bottom: none !important;
+          color: #4b5563 !important;
+          padding-top: 0.6rem !important;
+        }
+
+        .tfoot-abono-row td {
+          border-bottom: 1px dashed #d1d5db !important;
+          color: #059669 !important;
+          padding-top: 0.3rem !important;
+          padding-bottom: 0.5rem !important;
         }
 
         .tfoot-total td {

@@ -1,5 +1,6 @@
 import { Component, signal, OnInit, inject, Injectable } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../../services/supabase';
 
 import { Dialog } from '../../components/dialog/dialog';
@@ -7,7 +8,7 @@ import { Dialog } from '../../components/dialog/dialog';
 @Component({
   selector: 'app-pedidos',
   standalone: true,
-  imports: [CommonModule, Dialog],
+  imports: [CommonModule, FormsModule, Dialog],
   templateUrl: './pedidos.html',
   styleUrl: './pedidos.scss',
 })
@@ -37,6 +38,10 @@ export class Pedidos implements OnInit{
   isLoadingDetails = signal<boolean>(false);
   isUpdating = signal<boolean>(false);
 
+  // Estados de Abono
+  abonoInput = signal<number>(0);
+  isSavingAbono = signal<boolean>(false);
+
   // Dialog State
   dialogMessage = signal<string | null>(null);
   dialogType = signal<'success' | 'error'>('success');
@@ -64,6 +69,7 @@ export class Pedidos implements OnInit{
 
   async openOrderDetails(order: any) {
     this.selectedOrder.set(order);
+    this.abonoInput.set(Number(order.paid_amount || 0));
     this.isModalOpen.set(true);
     this.isLoadingDetails.set(true);
 
@@ -83,6 +89,77 @@ export class Pedidos implements OnInit{
     window.print();
   }
 
+  getPendingBalance(order: any): number {
+    if (!order) return 0;
+    const total = Number(order.total_amount || 0);
+    const paid = Number(order.paid_amount || 0);
+    return Math.max(0, total - paid);
+  }
+
+  setQuickAbono(percentage: number) {
+    const order = this.selectedOrder();
+    if (!order) return;
+    const total = Number(order.total_amount || 0);
+    const calculated = Math.round(total * percentage * 100) / 100;
+    this.abonoInput.set(calculated);
+  }
+
+  async saveAbono() {
+    const order = this.selectedOrder();
+    if (!order) return;
+
+    let amount = Number(this.abonoInput());
+    if (isNaN(amount) || amount < 0) {
+      this.dialogType.set('error');
+      this.dialogMessage.set('Por favor ingresa un monto de abono válido (mayor o igual a 0).');
+      return;
+    }
+
+    const total = Number(order.total_amount || 0);
+    if (amount > total) {
+      amount = total;
+      this.abonoInput.set(total);
+    }
+
+    this.isSavingAbono.set(true);
+    try {
+      const targetId = order.original_id || order.id;
+      // Si el monto cubre la totalidad y el estado sigue en 'pendiente', sugerir/cambiar a 'pagado'
+      let autoStatus: string | undefined = undefined;
+      if (amount >= total && order.status === 'pendiente') {
+        autoStatus = 'pagado';
+      }
+
+      await this.crmService.updateOrderAbono(targetId, amount, autoStatus);
+
+      // Actualizamos estado reactivo local
+      const updatedStatus = autoStatus || order.status;
+      this.selectedOrder.update((o: any) => ({
+        ...o,
+        paid_amount: amount,
+        status: updatedStatus
+      }));
+
+      this.orders.update((list: any[]) =>
+        list.map(o => (o.id === order.id || o.original_id === targetId) ? { ...o, paid_amount: amount, status: updatedStatus } : o)
+      );
+
+      this.dialogType.set('success');
+      const pending = Math.max(0, total - amount);
+      if (pending === 0) {
+        this.dialogMessage.set(`Abono total de $${amount.toFixed(2)} registrado con éxito. Pedido pagado.`);
+      } else {
+        this.dialogMessage.set(`Abono de $${amount.toFixed(2)} registrado exitosamente. Saldo restante: $${pending.toFixed(2)}.`);
+      }
+    } catch (error: any) {
+      console.error('Error al guardar el abono:', error);
+      this.dialogType.set('error');
+      this.dialogMessage.set(`No se pudo registrar el abono: ${error?.message || 'Error desconocido'}`);
+    } finally {
+      this.isSavingAbono.set(false);
+    }
+  }
+
   sendInvoiceEmail() {
     const order = this.selectedOrder();
     if (!order || !order.email) {
@@ -95,6 +172,18 @@ export class Pedidos implements OnInit{
     const itemsText = items.length > 0
       ? items.map(i => `• ${i.quantity}x ${i.product_name} - $${(i.quantity * i.unit_price).toFixed(2)}`).join('\n')
       : `• Total del pedido: $${order.total_amount.toFixed(2)}`;
+
+    const paidAmount = Number(order.paid_amount || 0);
+    const totalAmount = Number(order.total_amount || 0);
+    const pendingBalance = Math.max(0, totalAmount - paidAmount);
+
+    let paymentSummaryText = `TOTAL DEL PEDIDO: $${totalAmount.toFixed(2)}\n`;
+    if (paidAmount > 0) {
+      paymentSummaryText += `ABONO REALIZADO: $${paidAmount.toFixed(2)}\n`;
+      paymentSummaryText += `SALDO PENDIENTE POR PAGAR: $${pendingBalance.toFixed(2)}\n`;
+    } else {
+      paymentSummaryText = `TOTAL A PAGAR: $${totalAmount.toFixed(2)}\n`;
+    }
 
     const subject = encodeURIComponent(`Comprobante de Pedido #${order.id} | Estancos D.C.`);
     const body = encodeURIComponent(
@@ -112,7 +201,8 @@ export class Pedidos implements OnInit{
       `Dirección de Envío: ${order.shipping_address?.address || 'N/A'}, ${order.shipping_address?.sector || ''}, ${order.shipping_address?.city || ''}\n\n` +
       `DETALLE DE PRODUCTOS:\n` +
       `${itemsText}\n\n` +
-      `TOTAL A PAGAR: $${order.total_amount.toFixed(2)}\n\n` +
+      `RESUMEN DE PAGO:\n` +
+      `${paymentSummaryText}\n` +
       `--------------------------------------------------\n` +
       `Puedes guardar o imprimir este comprobante como respaldo de tu compra.\n\n` +
       `Atentamente,\n` +

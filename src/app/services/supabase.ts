@@ -376,6 +376,7 @@ export class SupabaseService {
         date: formattedDate,
         amount: Number(order.total_amount),
         total_amount: Number(order.total_amount),
+        paid_amount: Number(order.paid_amount || 0),
         status: order.status,
         shipping_address: order.shipping_address,
         billing_ruc_ci: order.billing_ruc_ci || '9999999999999',
@@ -400,6 +401,16 @@ export class SupabaseService {
 
   async updateOrderStatus(orderId: string, newStatus: string) {
     const { error } = await this.supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
+    if (error) throw error;
+    return true;
+  }
+
+  async updateOrderAbono(orderId: string, paidAmount: number, newStatus?: string) {
+    const updateData: any = { paid_amount: paidAmount };
+    if (newStatus) {
+      updateData.status = newStatus;
+    }
+    const { error } = await this.supabase.from('orders').update(updateData).eq('id', orderId);
     if (error) throw error;
     return true;
   }
