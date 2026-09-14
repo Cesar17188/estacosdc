@@ -188,7 +188,7 @@ export class Pedidos implements OnInit{
     const subject = encodeURIComponent(`Comprobante de Pedido #${order.id} | Estancos D.C.`);
     const body = encodeURIComponent(
       `Estimado/a ${order.billing_razon_social || order.customer},\n\n` +
-      `Gracias por tu compra en Estancos Destilería Clandestina. A continuación encontrarás el resumen y comprobante de tu pedido:\n\n` +
+      `Gracias por tu compra en Estancos Destilería Artesanal Ecuatoriana. A continuación encontrarás el resumen y comprobante de tu pedido:\n\n` +
       `--------------------------------------------------\n` +
       `N° PEDIDO: ${order.id}\n` +
       `FECHA: ${this.formatDate(order.created_at)}\n` +
@@ -206,7 +206,7 @@ export class Pedidos implements OnInit{
       `--------------------------------------------------\n` +
       `Puedes guardar o imprimir este comprobante como respaldo de tu compra.\n\n` +
       `Atentamente,\n` +
-      `Estancos Destilería Clandestina\n` +
+      `Estancos Destilería Artesanal Ecuatoriana\n` +
       `WhatsApp: +593 99 858 1721\n` +
       `estancos.d.c@outlook.com`
     );
