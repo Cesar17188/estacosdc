@@ -47,10 +47,14 @@ export class Pedidos implements OnInit {
   abonoInput = signal<number>(0);
   isSavingAbono = signal<boolean>(false);
 
-  // Estados del Modal de Nuevo Pedido
+  // Estados del Modal de Nuevo / Editar Pedido
   isCreateModalOpen = signal<boolean>(false);
   isCreatingOrder = signal<boolean>(false);
   isLoadingProducts = signal<boolean>(false);
+  isLoadingEditItems = signal<boolean>(false);
+  editingOrderId = signal<string | null>(null);
+  editingOrderDisplayId = signal<string | null>(null);
+  readonly isEditMode = computed(() => this.editingOrderId() !== null);
   catalogProducts = signal<CatalogProductOption[]>([]);
 
   // Campos del Formulario de Nuevo Pedido
@@ -147,10 +151,12 @@ export class Pedidos implements OnInit {
   }
 
   // =========================================================================
-  // MODAL DE CREACIÓN DE NUEVO PEDIDO DESDE ADMINISTRADOR
+  // MODAL DE CREACIÓN Y EDICIÓN DE PEDIDOS DESDE ADMINISTRADOR
   // =========================================================================
 
   openCreateModal(): void {
+    this.editingOrderId.set(null);
+    this.editingOrderDisplayId.set(null);
     this.resetCreateForm();
     this.isCreateModalOpen.set(true);
 
@@ -161,8 +167,67 @@ export class Pedidos implements OnInit {
     }
   }
 
+  async openEditModal(order: any): Promise<void> {
+    if (!order) return;
+
+    const targetId = order.original_id || order.id;
+    this.editingOrderId.set(targetId);
+    this.editingOrderDisplayId.set(order.id);
+
+    this.newCustomerName.set(order.customer || order.shipping_address?.fullName || '');
+    this.newCustomerEmail.set(order.email || '');
+    this.newCustomerPhone.set(order.shipping_address?.phone || '');
+    this.newBillingRazonSocial.set(order.billing_razon_social || '');
+    this.newBillingRucCi.set(order.billing_ruc_ci || '');
+    this.newShippingCity.set(order.shipping_address?.city || '');
+    this.newShippingSector.set(order.shipping_address?.sector || '');
+    this.newShippingAddress.set(order.shipping_address?.address || '');
+    this.newOrderStatus.set(order.status || 'pendiente');
+    this.newOrderPaidAmount.set(Number(order.paid_amount || 0));
+    this.draftItems.set([]);
+    this.itemQuantityInput.set(1);
+
+    this.isCreateModalOpen.set(true);
+    this.isLoadingEditItems.set(true);
+
+    try {
+      const [items] = await Promise.all([
+        this.crmService.getOrderDetails(targetId),
+        this.catalogProducts().length === 0 ? this.loadCatalogProducts() : Promise.resolve(),
+      ]);
+
+      const mappedDraft: DraftOrderItem[] = (items || []).map((item: any) => ({
+        product_id: item.product_id,
+        product_name: item.product_name,
+        quantity: Number(item.quantity),
+        unit_price: Number(item.unit_price),
+      }));
+      this.draftItems.set(mappedDraft);
+
+      if (this.catalogProducts().length > 0 && !this.selectedProductId()) {
+        this.onProductSelectionChange(this.catalogProducts()[0].id);
+      }
+    } catch (error: any) {
+      console.error('Error al cargar los productos del pedido para editar:', error);
+      this.dialogType.set('error');
+      this.dialogMessage.set('No se pudieron cargar los productos del pedido para editar.');
+    } finally {
+      this.isLoadingEditItems.set(false);
+    }
+  }
+
+  openEditFromDetails(): void {
+    const current = this.selectedOrder();
+    if (!current) return;
+    this.isModalOpen.set(false);
+    this.openEditModal(current);
+  }
+
   closeCreateModal(): void {
     this.isCreateModalOpen.set(false);
+    this.editingOrderId.set(null);
+    this.editingOrderDisplayId.set(null);
+    this.isLoadingEditItems.set(false);
   }
 
   resetCreateForm(): void {
@@ -258,6 +323,14 @@ export class Pedidos implements OnInit {
     );
   }
 
+  updateDraftItemUnitPrice(index: number, newPrice: number): void {
+    const parsed = Number(newPrice);
+    if (isNaN(parsed) || parsed < 0) return;
+    this.draftItems.update((items) =>
+      items.map((item, idx) => (idx === index ? { ...item, unit_price: parsed } : item))
+    );
+  }
+
   removeDraftItem(index: number): void {
     this.draftItems.update((items) => items.filter((_, idx) => idx !== index));
   }
@@ -306,38 +379,72 @@ export class Pedidos implements OnInit {
       this.newOrderPaidAmount.set(total);
     }
 
+    const payload = {
+      fullName,
+      email,
+      phone: this.newCustomerPhone().trim(),
+      city: this.newShippingCity().trim(),
+      sector: this.newShippingSector().trim(),
+      address: this.newShippingAddress().trim(),
+      billingRazonSocial: this.newBillingRazonSocial().trim() || fullName,
+      billingRucCi: this.newBillingRucCi().trim() || '9999999999999',
+      status: this.newOrderStatus(),
+      paidAmount,
+      items,
+    };
+
     this.isCreatingOrder.set(true);
+    const editId = this.editingOrderId();
+
     try {
-      const createdOrder = await this.crmService.createAdminOrder({
-        fullName,
-        email,
-        phone: this.newCustomerPhone().trim(),
-        city: this.newShippingCity().trim(),
-        sector: this.newShippingSector().trim(),
-        address: this.newShippingAddress().trim(),
-        billingRazonSocial: this.newBillingRazonSocial().trim() || fullName,
-        billingRucCi: this.newBillingRucCi().trim() || '9999999999999',
-        status: this.newOrderStatus(),
-        paidAmount,
-        items,
-      });
+      if (editId) {
+        const updatedOrder = await this.crmService.updateAdminOrder(editId, payload);
 
-      // Asegurar que la fecha fin incluya hoy para que el nuevo pedido sea visible de inmediato
-      const today = this.getDefaultEndDate();
-      if (this.endDate() < today) {
-        this.endDate.set(today);
+        this.orders.update((list) =>
+          list.map((o) => (o.original_id === editId || o.id === updatedOrder.id ? updatedOrder : o))
+        );
+
+        if (this.selectedOrder() && (this.selectedOrder().original_id === editId || this.selectedOrder().id === updatedOrder.id)) {
+          this.selectedOrder.set(updatedOrder);
+          this.abonoInput.set(Number(updatedOrder.paid_amount || 0));
+          this.orderItems.set(
+            items.map((i) => ({
+              product_id: i.product_id,
+              product_name: i.product_name,
+              quantity: i.quantity,
+              unit_price: i.unit_price,
+            }))
+          );
+        }
+
+        this.closeCreateModal();
+        this.dialogType.set('success');
+        this.dialogMessage.set(
+          `Pedido ${updatedOrder.id} actualizado exitosamente en la base de datos por $${updatedOrder.total_amount.toFixed(2)}.`
+        );
+      } else {
+        const createdOrder = await this.crmService.createAdminOrder(payload);
+
+        // Asegurar que la fecha fin incluya hoy para que el nuevo pedido sea visible de inmediato
+        const today = this.getDefaultEndDate();
+        if (this.endDate() < today) {
+          this.endDate.set(today);
+        }
+
+        // Insertamos el pedido recién creado al inicio de la tabla para interacción inmediata
+        this.orders.update((list) => [
+          createdOrder,
+          ...list.filter((o) => o.original_id !== createdOrder.original_id),
+        ]);
+
+        this.closeCreateModal();
+        this.dialogType.set('success');
+        this.dialogMessage.set(
+          `Pedido ${createdOrder.id} registrado exitosamente en la base de datos por $${createdOrder.total_amount.toFixed(2)}.`
+        );
       }
-
-      // Insertamos el pedido recién creado al inicio de la tabla para interacción inmediata
-      this.orders.update((list) => [createdOrder, ...list.filter((o) => o.original_id !== createdOrder.original_id)]);
-
-      this.closeCreateModal();
-      this.dialogType.set('success');
-      this.dialogMessage.set(
-        `Pedido ${createdOrder.id} registrado exitosamente en la base de datos por $${createdOrder.total_amount.toFixed(2)}.`
-      );
     } catch (error: any) {
-      console.error('Error al crear pedido manual:', error);
+      console.error(editId ? 'Error al actualizar pedido:' : 'Error al crear pedido manual:', error);
       this.dialogType.set('error');
       this.dialogMessage.set(
         `No se pudo guardar el pedido: ${error?.message || 'Verifica los permisos de Supabase (RLS) e intenta nuevamente.'}`

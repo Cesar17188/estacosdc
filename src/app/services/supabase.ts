@@ -409,11 +409,12 @@ export class SupabaseService {
   async getOrderDetails(orderId: string) {
     const { data, error } = await this.supabase
       .from('order_items')
-      .select(`quantity, unit_price, products ( name )`)
+      .select(`product_id, quantity, unit_price, products ( name )`)
       .eq('order_id', orderId);
     if (error) throw error;
 
     return data.map((item: any) => ({
+      product_id: item.product_id,
       product_name: item.products?.name || 'Producto Desconocido',
       quantity: item.quantity,
       unit_price: Number(item.unit_price)
@@ -497,6 +498,98 @@ export class SupabaseService {
     }
 
     const mapped = this.mapOrdersForUI([insertedOrder]);
+    return mapped[0];
+  }
+
+  /**
+   * Actualiza un pedido existente (datos del cliente, facturación, envío, estado, abono y productos)
+   * en las tablas `orders` y `order_items` de Supabase.
+   */
+  async updateAdminOrder(orderId: string, orderInput: AdminOrderInput) {
+    if (!orderId) {
+      throw new Error('ID de pedido inválido.');
+    }
+    if (!orderInput.items || orderInput.items.length === 0) {
+      throw new Error('El pedido debe contener al menos un producto.');
+    }
+
+    const totalAmount =
+      Math.round(
+        orderInput.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unit_price), 0) * 100
+      ) / 100;
+
+    const clampedPaidAmount = Math.min(Math.max(0, Number(orderInput.paidAmount || 0)), totalAmount);
+    const finalStatus =
+      orderInput.status === 'pendiente' && totalAmount > 0 && clampedPaidAmount >= totalAmount
+        ? 'pagado'
+        : orderInput.status || 'pendiente';
+
+    const updatePayload = {
+      total_amount: totalAmount,
+      paid_amount: clampedPaidAmount,
+      contact_email: orderInput.email?.trim() || '',
+      status: finalStatus,
+      billing_ruc_ci: orderInput.billingRucCi?.trim() || '9999999999999',
+      billing_razon_social: orderInput.billingRazonSocial?.trim() || orderInput.fullName.trim() || 'Consumidor Final',
+      shipping_address: {
+        fullName: orderInput.fullName.trim(),
+        phone: orderInput.phone?.trim() || '',
+        city: orderInput.city?.trim() || '',
+        sector: orderInput.sector?.trim() || '',
+        address: orderInput.address?.trim() || '',
+      },
+    };
+
+    const { data: updatedOrder, error: orderError } = await this.supabase
+      .from('orders')
+      .update(updatePayload)
+      .eq('id', orderId)
+      .select('*')
+      .single();
+
+    if (orderError) throw orderError;
+
+    // Verificamos si hubo cambios en los ítems antes de modificar `order_items`
+    const { data: previousItems } = await this.supabase
+      .from('order_items')
+      .select('order_id, product_id, quantity, unit_price')
+      .eq('order_id', orderId);
+
+    const nextItems = orderInput.items.map((item) => ({
+      order_id: orderId,
+      product_id: item.product_id,
+      quantity: Number(item.quantity),
+      unit_price: Number(item.unit_price),
+    }));
+
+    const normalize = (arr: any[]) =>
+      JSON.stringify(
+        (arr || []).map((x) => ({
+          product_id: x.product_id,
+          quantity: Number(x.quantity),
+          unit_price: Number(x.unit_price),
+        }))
+      );
+
+    if (normalize(previousItems || []) !== normalize(nextItems)) {
+      const { error: deleteError } = await this.supabase
+        .from('order_items')
+        .delete()
+        .eq('order_id', orderId);
+
+      if (deleteError) throw deleteError;
+
+      const { error: itemsError } = await this.supabase.from('order_items').insert(nextItems);
+
+      if (itemsError) {
+        if (previousItems && previousItems.length > 0) {
+          await this.supabase.from('order_items').insert(previousItems);
+        }
+        throw itemsError;
+      }
+    }
+
+    const mapped = this.mapOrdersForUI([updatedOrder]);
     return mapped[0];
   }
 

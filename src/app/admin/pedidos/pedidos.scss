@@ -181,11 +181,34 @@
       .badge-partial-abono { font-size: 0.75rem; color: var(--crm-accent); font-weight: 500; margin-top: 0.2rem; }
       .badge-full-abono { font-size: 0.75rem; color: #10b981; font-weight: 500; margin-top: 0.2rem; }
 
+      .row-actions {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+      }
+
       .btn-view {
         background: transparent; border: none; color: var(--crm-accent); cursor: pointer;
-        font-weight: 500; font-size: 0.85rem; transition: color 0.2s; padding: 0.5rem;
+        font-weight: 500; font-size: 0.85rem; transition: color 0.2s; padding: 0.45rem 0.55rem;
       }
       .btn-view:hover { color: var(--crm-text-main); text-decoration: underline; }
+
+      .btn-edit-row {
+        background: rgba(212, 175, 55, 0.1);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        color: var(--crm-accent);
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.78rem;
+        padding: 0.35rem 0.7rem;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+      }
+      .btn-edit-row:hover {
+        background: var(--crm-accent);
+        color: #111111;
+      }
 
       /* ETIQUETAS DE ESTADO (BADGES) */
       .status-badge { display: inline-flex; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -330,6 +353,30 @@
 
       /* Botones de acción del comprobante */
       .receipt-actions { display: flex; flex-direction: column; gap: 0.8rem; }
+
+      .btn-action-edit {
+        width: 100%;
+        background-color: rgba(212, 175, 55, 0.12);
+        color: var(--crm-accent);
+        border: 1px solid var(--crm-accent);
+        padding: 0.85rem 1.2rem;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.9px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+      }
+      .btn-action-edit:hover {
+        background-color: var(--crm-accent);
+        color: #111111;
+        transform: translateY(-1px);
+      }
       
       .btn-action-pdf {
         width: 100%;
@@ -686,6 +733,24 @@
       .btn-qty:hover {
         border-color: var(--crm-accent);
         color: var(--crm-accent);
+      }
+
+      .inline-price-input {
+        width: 82px;
+        background-color: var(--crm-bg-surface);
+        border: 1px solid var(--crm-border);
+        color: var(--crm-text-main);
+        padding: 0.35rem 0.45rem;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 0.85rem;
+        text-align: right;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .inline-price-input:focus {
+        border-color: var(--crm-accent);
       }
 
       .btn-remove-item {
