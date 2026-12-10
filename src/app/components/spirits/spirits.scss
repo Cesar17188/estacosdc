@@ -1,16 +1,21 @@
-/* === ESTILOS DE LAS VITRINAS DE ESPÍRITUS (HOME) - MOBILE FIRST === */
+/* ==========================================================================
+   CARRUSEL NEOCLÁSICO - VITRINAS DE ESPÍRITUS DE ALTURA
+   Vitrina actual centrada con vista parcial de la anterior y la siguiente.
+   Al posar el ratón sobre la vitrina central, se despliega su información.
+   ========================================================================== */
+
 .spirits-section {
   background-color: var(--color-bg-surface, #0c0b0a);
   border-top: 1px solid var(--color-border, rgba(212, 175, 55, 0.15));
-  padding: 4rem 1rem;
+  padding: 4.5rem 0;
   position: relative;
   overflow: hidden;
 
   @media (min-width: 768px) {
-    padding: 6rem 2rem;
+    padding: 5.5rem 0;
   }
 
-  /* Fondo ambiental de destilería */
+  /* Iluminación ambiental de sala de museo neoclásico */
   &::before {
     content: '';
     position: absolute;
@@ -20,19 +25,19 @@
     width: 100%;
     max-width: 1200px;
     height: 100%;
-    background: radial-gradient(circle at 50% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
+    background: radial-gradient(circle at 50% 22%, rgba(212, 175, 55, 0.08) 0%, transparent 72%);
     pointer-events: none;
   }
 }
 
 .section-header {
   text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: 2.5rem;
   position: relative;
   z-index: 2;
 
   @media (min-width: 768px) {
-    margin-bottom: 4.5rem;
+    margin-bottom: 3.5rem;
   }
 }
 
@@ -53,7 +58,7 @@
 
 .section-header h2 {
   font-family: var(--font-heading, 'Cinzel', serif);
-  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-size: clamp(1.9rem, 4.5vw, 2.9rem);
   color: var(--color-text-main, #f5f5f5);
   margin: 0 0 1rem 0;
   text-transform: uppercase;
@@ -67,7 +72,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  margin: 1rem auto 1.5rem;
+  margin: 1rem auto 1.25rem;
   max-width: 280px;
 
   .divider-line {
@@ -85,15 +90,11 @@
 
 .section-description-aeo {
   color: var(--color-text-muted, #a09d98);
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   max-width: 680px;
   margin: 0 auto;
-  line-height: 1.7;
+  line-height: 1.65;
   font-weight: 300;
-
-  @media (min-width: 768px) {
-    font-size: 1.05rem;
-  }
 }
 
 /* Loader */
@@ -116,8 +117,10 @@
   margin-bottom: 1.2rem;
 }
 
-@keyframes spin { 
-  to { transform: rotate(360deg); } 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .loader-text {
@@ -128,218 +131,494 @@
   animation: pulse 1.5s infinite;
 }
 
-@keyframes pulse { 
-  0%, 100% { opacity: 1; } 
-  50% { opacity: 0.5; } 
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* ==========================================================================
-   GRID DE VITRINAS (LUXURY SHOWCASES)
+   CONTENEDOR PRINCIPAL DEL CARRUSEL (ESCENARIO + FLECHAS)
    ========================================================================== */
-.vitrinas-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
+.carousel-shell {
   position: relative;
+  width: 100%;
   z-index: 2;
+  outline: none;
 
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2.5rem;
-  }
-
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2.8rem;
+  &:focus-visible {
+    .carousel-stage {
+      box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+      border-radius: 10px;
+    }
   }
 }
 
-/* Tarjeta Vitrina (Interactive Card Link) */
-.vitrina-card {
-  contain: layout style;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 550px;
-  text-decoration: none;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(180deg, rgba(26, 23, 20, 0.9) 0%, rgba(14, 13, 11, 0.95) 100%);
-  border: 1px solid rgba(212, 175, 55, 0.2);
-  border-radius: 8px;
-  overflow: hidden;
+.carousel-stage {
   position: relative;
-  transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), 
-              box-shadow 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), 
-              border-color 0.4s ease;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  width: 100%;
+  height: 470px;
+  overflow: hidden;
 
-  /* Borde dorado superior sutil */
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
+  @media (min-width: 768px) {
+    height: 510px;
+  }
+}
+
+/* Velos laterales para que la vitrina anterior y siguiente se vean parcialmente con elegancia */
+.stage-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 56px;
+  z-index: 12;
+  pointer-events: none;
+
+  @media (min-width: 768px) {
+    width: 110px;
+  }
+
+  &.stage-fade-left {
     left: 0;
+    background: linear-gradient(90deg, var(--color-bg-surface, #0c0b0a) 0%, transparent 100%);
+  }
+
+  &.stage-fade-right {
     right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, var(--color-accent-gold, #d4af37), transparent);
-    opacity: 0.4;
-    transition: opacity 0.4s ease;
+    background: linear-gradient(270deg, var(--color-bg-surface, #0c0b0a) 0%, transparent 100%);
+  }
+}
+
+/* Botones de Navegación Izquierda / Derecha */
+.carousel-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(14, 12, 10, 0.82);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  color: var(--color-accent-gold, #d4af37);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
+  @media (min-width: 768px) {
+    width: 52px;
+    height: 52px;
+  }
+
+  &.prev-btn {
+    left: 0.35rem;
+
+    @media (min-width: 768px) {
+      left: 0.75rem;
+    }
+  }
+
+  &.next-btn {
+    right: 0.35rem;
+
+    @media (min-width: 768px) {
+      right: 0.75rem;
+    }
   }
 
   &:hover {
-    transform: translateY(-10px);
-    border-color: rgba(212, 175, 55, 0.6);
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8), 0 0 25px rgba(212, 175, 55, 0.15);
+    background: var(--color-accent-gold, #d4af37);
+    border-color: #fff3c4;
+    color: #0c0b0a;
+    transform: translateY(-50%) scale(1.08);
+    box-shadow: 0 10px 28px rgba(212, 175, 55, 0.4);
+  }
 
-    &::before {
-      opacity: 1;
-    }
-
-    .vitrina-bottle-img {
-      transform: scale(1.08) translateY(-8px);
-      filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.9));
-    }
-
-    .vitrina-light-halo {
-      opacity: 0.8;
-      transform: translate(-50%, -50%) scale(1.25);
-    }
-
-    .vitrina-glass-overlay {
-      opacity: 1;
-    }
-
-    .vitrina-action-btn {
-      background-color: var(--color-accent-gold, #d4af37);
-      color: #0c0b0a;
-      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
-
-      .arrow-icon {
-        transform: translateX(6px);
-      }
-    }
-
-    .vitrina-title {
-      color: #ffffff;
-      text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
-    }
+  &:active {
+    transform: translateY(-50%) scale(0.96);
   }
 
   &:focus-visible {
     outline: 2px solid var(--color-accent-gold, #d4af37);
-    outline-offset: 4px;
+    outline-offset: 3px;
   }
 }
 
-/* Caja de Exposición / Vitrina de Cristal */
+/* ==========================================================================
+   SLIDES DEL CARRUSEL (ACTIVE CENTRADA, PREV IZQUIERDA, NEXT DERECHA)
+   ========================================================================== */
+.carousel-slide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease,
+    filter 0.5s ease;
+
+  /* --- VITRINA ACTIVA (CENTRADA) --- */
+  &.is-active {
+    z-index: 15;
+    opacity: 1;
+    filter: brightness(1);
+    transform: translate(-50%, -50%) scale(1);
+    cursor: pointer;
+
+    .neoclassical-frame {
+      border-color: #e5b945;
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.92),
+        0 0 32px rgba(229, 185, 69, 0.28),
+        inset 0 0 0 3px #2b2110,
+        inset 0 0 0 6px rgba(229, 185, 69, 0.75);
+    }
+
+    .gallery-lamp-beam {
+      opacity: 0.95;
+    }
+
+    /* HOVER / INFO DESPLEGADA EN LA VITRINA CENTRAL */
+    &:hover,
+    &.is-info-open {
+      .neoclassical-frame {
+        border-color: #f3cb5b;
+        box-shadow:
+          0 28px 65px rgba(0, 0, 0, 0.96),
+          0 0 42px rgba(229, 185, 69, 0.42),
+          inset 0 0 0 3px #2b2110,
+          inset 0 0 0 6px rgba(229, 185, 69, 0.88);
+      }
+
+      .gallery-lamp-beam {
+        opacity: 1;
+      }
+
+      .vitrina-bottle-img {
+        transform: scale(1.09) translateY(-5px);
+        filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.95)) contrast(1.06);
+      }
+
+      .vitrina-light-halo {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.3);
+      }
+
+      .museum-plaque {
+        background: linear-gradient(90deg, #b5892e 0%, #e5b945 50%, #b5892e 100%);
+        border-color: #fff3c4;
+
+        .plaque-title,
+        .plaque-hint {
+          color: #0a0a0a;
+        }
+      }
+
+      /* Panel de información: en escritorio sale al lado derecho; en móvil se superpone limpiamente */
+      .vitrina-info {
+        opacity: 1;
+        pointer-events: auto;
+
+        @media (min-width: 768px) {
+          max-width: 400px;
+          margin-left: 1.4rem;
+        }
+
+        .vitrina-info-inner {
+          transform: translateX(0) translateY(0);
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  /* --- VITRINA ANTERIOR (PARCIAL A LA IZQUIERDA) --- */
+  &.is-prev {
+    z-index: 6;
+    opacity: 0.5;
+    filter: brightness(0.62);
+    transform: translate(calc(-50% - 215px), -50%) scale(0.76);
+    cursor: pointer;
+
+    @media (min-width: 640px) {
+      transform: translate(calc(-50% - 295px), -50%) scale(0.8);
+    }
+
+    @media (min-width: 960px) {
+      transform: translate(calc(-50% - 375px), -50%) scale(0.82);
+    }
+
+    &:hover {
+      opacity: 0.82;
+      filter: brightness(0.92);
+      transform: translate(calc(-50% - 205px), -50%) scale(0.79);
+
+      @media (min-width: 640px) {
+        transform: translate(calc(-50% - 280px), -50%) scale(0.83);
+      }
+
+      @media (min-width: 960px) {
+        transform: translate(calc(-50% - 355px), -50%) scale(0.85);
+      }
+    }
+  }
+
+  /* --- VITRINA SIGUIENTE (PARCIAL A LA DERECHA) --- */
+  &.is-next {
+    z-index: 6;
+    opacity: 0.5;
+    filter: brightness(0.62);
+    transform: translate(calc(-50% + 215px), -50%) scale(0.76);
+    cursor: pointer;
+
+    @media (min-width: 640px) {
+      transform: translate(calc(-50% + 295px), -50%) scale(0.8);
+    }
+
+    @media (min-width: 960px) {
+      transform: translate(calc(-50% + 375px), -50%) scale(0.82);
+    }
+
+    &:hover {
+      opacity: 0.82;
+      filter: brightness(0.92);
+      transform: translate(calc(-50% + 205px), -50%) scale(0.79);
+
+      @media (min-width: 640px) {
+        transform: translate(calc(-50% + 280px), -50%) scale(0.83);
+      }
+
+      @media (min-width: 960px) {
+        transform: translate(calc(-50% + 355px), -50%) scale(0.85);
+      }
+    }
+  }
+
+  /* --- VITRINAS OCULTAS (PARA 4+ ESPÍRITUS) --- */
+  &.is-hidden {
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}
+
+/* Cuando se hace hover en la vitrina central en escritorio, las laterales ceden espacio suavemente */
+@media (min-width: 768px) {
+  .carousel-shell.has-active-hover {
+    .carousel-slide.is-prev {
+      opacity: 0.24;
+      filter: brightness(0.45) blur(1px);
+      transform: translate(calc(-50% - 510px), -50%) scale(0.74);
+    }
+
+    .carousel-slide.is-next {
+      opacity: 0.24;
+      filter: brightness(0.45) blur(1px);
+      transform: translate(calc(-50% + 510px), -50%) scale(0.74);
+    }
+  }
+}
+
+/* ==========================================================================
+   1. EL CUADRO DE PINTURA NEOCLÁSICO
+   ========================================================================== */
 .vitrina-showcase-box {
-  width: 100%;
-  height: 340px;
-  min-height: 340px;
   position: relative;
-  background: radial-gradient(ellipse at 50% 70%, #24201a 0%, #0c0b0a 80%);
+  width: 268px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  @media (min-width: 480px) {
+    width: 295px;
+  }
+
+  @media (min-width: 768px) {
+    width: 320px;
+  }
+}
+
+/* Haz de luz cenital de galería */
+.gallery-lamp-beam {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 85%;
+  height: 115px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(243, 203, 91, 0.38) 0%, transparent 75%);
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.45s ease;
+}
+
+/* Marco Neoclásico Tallado en Oro Viejo y Bronce */
+.neoclassical-frame {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  padding: 13px;
+  background: linear-gradient(145deg, #3a2c14 0%, #1d160b 50%, #463518 100%);
+  border: 3px solid #c89d3c;
+  border-radius: 4px;
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.85),
+    0 0 14px rgba(212, 175, 55, 0.12),
+    inset 0 0 0 3px #140f08,
+    inset 0 0 0 5px rgba(212, 175, 55, 0.45);
+  display: flex;
+  flex-direction: column;
+  transition:
+    box-shadow 0.45s ease,
+    border-color 0.45s ease;
+
+  @media (min-width: 768px) {
+    height: 440px;
+  }
+
+  /* Ornamentos neoclásicos en las 4 esquinas del marco */
+  .frame-corner {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-color: #f3cb5b;
+    border-style: solid;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0.85;
+
+    &.corner-tl {
+      top: 5px;
+      left: 5px;
+      border-width: 2px 0 0 2px;
+    }
+
+    &.corner-tr {
+      top: 5px;
+      right: 5px;
+      border-width: 2px 2px 0 0;
+    }
+
+    &.corner-bl {
+      bottom: 5px;
+      left: 5px;
+      border-width: 0 0 2px 2px;
+    }
+
+    &.corner-br {
+      bottom: 5px;
+      right: 5px;
+      border-width: 0 2px 2px 0;
+    }
+  }
+}
+
+/* Lienzo Interior (Claroscuro Neoclásico) */
+.painting-canvas {
+  position: relative;
+  width: 100%;
+  flex-grow: 1;
+  min-height: 0;
+  background: radial-gradient(ellipse at 50% 58%, #2e2418 0%, #15110c 55%, #080705 100%);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.92);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.15);
-
-  @media (min-width: 480px) {
-    height: 380px;
-    min-height: 380px;
-  }
 }
 
-/* Badge superior de Vitrina */
+/* Textura sutil de lienzo y viñeta de óleo */
+.canvas-texture-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.65) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Numeración romana discreta en la esquina superior del lienzo */
 .vitrina-top-badge {
   position: absolute;
-  top: 1rem;
-  left: 1rem;
-  right: 1rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  top: 0.65rem;
+  left: 0.65rem;
   z-index: 3;
   pointer-events: none;
 
   .vitrina-num {
     font-family: var(--font-heading, 'Cinzel', serif);
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     color: var(--color-accent-gold, #d4af37);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    background: rgba(12, 11, 10, 0.75);
-    padding: 0.3rem 0.6rem;
-    border-radius: 3px;
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    backdrop-filter: blur(4px);
-  }
-
-  .vitrina-direct-tag {
-    font-size: 0.68rem;
-    text-transform: uppercase;
     letter-spacing: 1.5px;
-    color: var(--color-text-muted, #a09d98);
-    background: rgba(0, 0, 0, 0.6);
-    padding: 0.3rem 0.6rem;
-    border-radius: 3px;
+    text-transform: uppercase;
+    background: rgba(10, 9, 7, 0.82);
+    padding: 0.22rem 0.55rem;
+    border-radius: 2px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
   }
 }
 
-/* Halo de Luz Radial detrás de la Botella */
+/* Halo de Luz Pictórica detrás de la Botella */
 .vitrina-light-halo {
   position: absolute;
-  top: 45%;
+  top: 48%;
   left: 50%;
   transform: translate(-50%, -50%) scale(1);
-  width: 220px;
-  height: 220px;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.35) 0%, rgba(212, 175, 55, 0.08) 50%, transparent 75%);
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(
+    circle,
+    rgba(229, 185, 69, 0.44) 0%,
+    rgba(181, 137, 46, 0.14) 52%,
+    transparent 75%
+  );
   border-radius: 50%;
-  opacity: 0.6;
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 0.72;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
   pointer-events: none;
-}
-
-/* Overlay de Cristal con Hint de Clic */
-.vitrina-glass-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, transparent 50%, rgba(0, 0, 0, 0.4) 100%);
-  z-index: 2;
-  opacity: 0.6;
-  transition: opacity 0.4s ease;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 1.2rem;
-  pointer-events: none;
-
-  .glass-click-hint {
-    font-family: var(--font-heading, 'Cinzel', serif);
-    font-size: 0.78rem;
-    color: var(--color-accent-gold, #d4af37);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    background: rgba(12, 11, 10, 0.85);
-    padding: 0.4rem 0.9rem;
-    border-radius: 20px;
-    border: 1px solid var(--color-accent-gold, #d4af37);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-  }
 }
 
 /* Contenedor de la Imagen de Botella */
 .vitrina-image-container {
   width: 100%;
   height: 100%;
-  max-height: 320px;
+  max-height: 330px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   z-index: 1;
-  padding: 1rem;
+  padding: 0.9rem;
 }
 
 .vitrina-bottle-img {
@@ -347,145 +626,265 @@
   height: 100%;
   object-fit: contain;
   object-position: center;
-  transition: transform 0.5s cubic-bezier(0.165, 0.84, 0.44, 1), filter 0.5s ease;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85));
+  transition:
+    transform 0.55s cubic-bezier(0.165, 0.84, 0.44, 1),
+    filter 0.5s ease;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.9)) sepia(0.08);
   display: block;
 }
 
+/* Placa de Museo al pie del cuadro */
+.museum-plaque {
+  margin-top: 8px;
+  padding: 0.45rem 0.7rem;
+  background: linear-gradient(
+    90deg,
+    rgba(30, 23, 12, 0.95) 0%,
+    rgba(48, 36, 18, 0.95) 50%,
+    rgba(30, 23, 12, 0.95) 100%
+  );
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  transition: all 0.35s ease;
+
+  .plaque-title {
+    font-family: var(--font-heading, 'Cinzel', serif);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--color-accent-gold, #d4af37);
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .plaque-hint {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--color-text-muted, #c0bcb5);
+    flex-shrink: 0;
+  }
+}
+
 /* ==========================================================================
-   INFORMACIÓN DE LA VITRINA
+   2. PANEL DE INFORMACIÓN DEL ESPIRITUOSO (OCULTO HASTA HOVER EN LA ACTIVA)
    ========================================================================== */
 .vitrina-info {
-  padding: 1.8rem 1.5rem 1.5rem;
+  /* Móvil: overlay elegante sobre el cuadro activo al tocar/hover */
+  position: absolute;
+  inset: 0;
+  z-index: 8;
   display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-  text-align: center;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.4s ease,
+    max-width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* Escritorio: se despliega suavemente al lado derecho del cuadro central */
   @media (min-width: 768px) {
-    padding: 2rem 1.8rem 1.8rem;
+    position: static;
+    max-width: 0;
+    margin-left: 0;
+    overflow: hidden;
+  }
+
+  .vitrina-info-inner {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(160deg, rgba(22, 18, 13, 0.96) 0%, rgba(11, 10, 8, 0.98) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    border-left: 4px solid var(--color-accent-gold, #d4af37);
+    border-radius: 6px;
+    padding: 1.5rem 1.35rem;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.9);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transform: translateY(12px);
+    opacity: 0;
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.38s ease;
+
+    @media (min-width: 768px) {
+      width: 365px;
+      min-width: 365px;
+      height: auto;
+      min-height: 410px;
+      padding: 2rem 1.85rem;
+      transform: translateX(-18px);
+    }
   }
 }
 
 .vitrina-category {
+  display: block;
   color: var(--color-accent-gold, #d4af37);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 2.5px;
-  margin-bottom: 0.4rem;
-  font-weight: 500;
+  letter-spacing: 2.2px;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
 }
 
 .vitrina-title {
   font-family: var(--font-heading, 'Cinzel', serif);
-  font-size: 1.4rem;
-  color: var(--color-accent-gold, #d4af37);
-  margin: 0 0 0.5rem 0;
-  letter-spacing: 1px;
-  line-height: 1.3;
-  transition: color 0.3s ease;
-
-  @media (min-width: 768px) {
-    font-size: 1.5rem;
-  }
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  color: #ffffff;
+  margin: 0 0 0.75rem 0;
+  letter-spacing: 0.8px;
+  line-height: 1.25;
 }
 
 /* Badge de Calificación 5 Estrellas */
 .vitrina-rating-badge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  margin-bottom: 0.9rem;
-  background: rgba(212, 175, 55, 0.06);
-  border: 1px solid rgba(212, 175, 55, 0.2);
-  padding: 0.3rem 0.75rem;
+  align-self: flex-start;
+  gap: 0.4rem;
+  margin-bottom: 0.95rem;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  padding: 0.25rem 0.7rem;
   border-radius: 9999px;
-  align-self: center;
-  transition: all 0.3s ease;
 
   .stars-gold {
     display: inline-flex;
-    gap: 0.1rem;
+    gap: 0.08rem;
 
     .star {
       color: #f59e0b;
-      font-size: 0.85rem;
-      text-shadow: 0 0 6px rgba(245, 158, 11, 0.4);
+      font-size: 0.84rem;
     }
   }
 
   .rating-score {
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: #ffffff;
     font-family: var(--font-heading, serif);
   }
 
   .rating-count {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--color-text-muted, #a09d98);
   }
 }
 
-/* Pildoras de Especificación */
+/* Píldoras de Especificación */
 .vitrina-specs-row {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 1.2rem;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
 }
 
 .vitrina-spec-pill {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--color-text-muted, #a09d98);
-  background: rgba(212, 175, 55, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.2);
-  padding: 0.25rem 0.6rem;
-  border-radius: 3px;
+  letter-spacing: 0.8px;
+  color: var(--color-accent-gold, #d4af37);
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  padding: 0.24rem 0.58rem;
+  border-radius: 4px;
+  font-weight: 600;
 }
 
-/* Descripción Corta */
+/* Descripción del Espirituoso */
 .vitrina-short-desc {
-  color: var(--color-text-muted, #a09d98);
-  font-size: 0.92rem;
+  color: var(--color-text-muted, #d6d2cb);
+  font-size: 0.9rem;
   line-height: 1.6;
-  margin-bottom: 1.8rem;
-  flex-grow: 1;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin-bottom: 1.4rem;
   font-weight: 300;
 }
 
 /* Botón Directo de Acción */
 .vitrina-action-btn {
   width: 100%;
-  min-height: 48px;
-  padding: 0.85rem 1.2rem;
-  background-color: transparent;
-  color: var(--color-accent-gold, #d4af37);
+  min-height: 44px;
+  padding: 0.7rem 1.15rem;
+  background-color: var(--color-accent-gold, #d4af37);
+  color: #0c0b0a;
   border: 1px solid var(--color-accent-gold, #d4af37);
   border-radius: 4px;
   font-family: var(--font-heading, 'Cinzel', serif);
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: 700;
+  font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.2px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.25s ease;
+
+  &:hover {
+    background-color: #f3cb5b;
+    color: #0c0b0a;
+    box-shadow: 0 6px 18px rgba(212, 175, 55, 0.45);
+
+    .arrow-icon {
+      transform: translateX(5px);
+    }
+  }
+
+  .arrow-icon {
+    transition: transform 0.25s ease;
+  }
+}
+
+/* ==========================================================================
+   INDICADORES INFERIORES DEL CARRUSEL
+   ========================================================================== */
+.carousel-indicators {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  transition: all 0.3s ease;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  position: relative;
+  z-index: 2;
 
-  .arrow-icon {
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  .indicator-dot {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    cursor: pointer;
+    color: var(--color-text-muted, #a09d98);
+    font-family: var(--font-heading, 'Cinzel', serif);
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+
+    &:hover {
+      border-color: rgba(212, 175, 55, 0.65);
+      color: #ffffff;
+    }
+
+    &.active {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: var(--color-accent-gold, #d4af37);
+      color: var(--color-accent-gold, #d4af37);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.22);
+      font-weight: 600;
+    }
   }
 }
 
@@ -493,13 +892,13 @@
    FOOTER DEL CATÁLOGO (BOTÓN GENERAL)
    ========================================================================== */
 .spirits-catalog-footer {
-  margin-top: 3.5rem;
+  margin-top: 2.75rem;
   text-align: center;
   position: relative;
   z-index: 2;
 
   @media (min-width: 768px) {
-    margin-top: 4.5rem;
+    margin-top: 3.25rem;
   }
 }
 
@@ -508,13 +907,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.8rem;
-  padding: 1.1rem 2.2rem;
+  padding: 1.05rem 2.1rem;
   background: transparent;
   color: var(--color-accent-gold, #d4af37);
   border: 1px solid rgba(212, 175, 55, 0.4);
   border-radius: 4px;
   font-family: var(--font-heading, 'Cinzel', serif);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 2px;
@@ -536,4 +935,3 @@
     transition: transform 0.3s ease;
   }
 }
-

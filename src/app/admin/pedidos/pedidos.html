@@ -1,346 +1,676 @@
 <div class="page-header">
-      <div>
-        <h1 class="page-title">Pedidos de la Tienda</h1>
-        <p class="page-subtitle">Gestiona y actualiza el estado de las compras web.</p>
-      </div>
-      <div class="header-actions" style="display: flex; gap: 1rem; align-items: center;">
-        <div class="date-filter-group">
-          <input type="date" class="crm-date-input" [value]="startDate()" (change)="onStartDateChange($event)">
-          <span class="date-separator">hasta</span>
-          <input type="date" class="crm-date-input" [value]="endDate()" (change)="onEndDateChange($event)">
+  <div>
+    <h1 class="page-title">Pedidos de la Tienda</h1>
+    <p class="page-subtitle">Gestiona, ingresa nuevos pedidos y actualiza el estado de las compras.</p>
+  </div>
+  <div class="header-actions">
+    <div class="date-filter-group">
+      <input type="date" class="crm-date-input" [value]="startDate()" (change)="onStartDateChange($event)">
+      <span class="date-separator">hasta</span>
+      <input type="date" class="crm-date-input" [value]="endDate()" (change)="onEndDateChange($event)">
+    </div>
+    <button type="button" class="btn-outline" (click)="loadOrders()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      Actualizar
+    </button>
+    <button type="button" class="btn-new-order" (click)="openCreateModal()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      Nuevo Pedido
+    </button>
+  </div>
+</div>
+
+<!-- TABLA DE PEDIDOS -->
+<div class="data-panel">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID Pedido</th>
+          <th>Cliente</th>
+          <th>Fecha</th>
+          <th>Total / Pago</th>
+          <th>Estado</th>
+          <th style="text-align: center;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (isLoading()) {
+          @for (i of [1,2,3,4,5]; track i) {
+            <tr><td colspan="6"><div class="skeleton-row"></div></td></tr>
+          }
+        } @else {
+          @for (order of orders(); track order.id) {
+            <tr (click)="openOrderDetails(order)">
+              <td class="col-id">{{ order.id }}</td>
+              <td class="col-customer">
+                {{ order.customer }}
+                <small>{{ order.email || 'Sin correo registrado' }}</small>
+              </td>
+              <td class="col-date">{{ formatDate(order.created_at) }}</td>
+              <td class="col-total">
+                <div class="total-primary-val">${{ order.total_amount | number:'1.2-2' }}</div>
+                @if (order.paid_amount > 0 && order.paid_amount < order.total_amount) {
+                  <div class="badge-partial-abono">Abonado: ${{ order.paid_amount | number:'1.2-2' }} (Saldo: ${{ getPendingBalance(order) | number:'1.2-2' }})</div>
+                } @else if (order.paid_amount >= order.total_amount && order.total_amount > 0) {
+                  <div class="badge-full-abono">✓ Totalmente cubierto</div>
+                }
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="order.status">{{ order.status }}</span>
+              </td>
+              <td style="text-align: center;">
+                <button type="button" class="btn-view" (click)="openOrderDetails(order); $event.stopPropagation()">Ver Detalles</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-orders-row">
+                No hay pedidos en el rango de fechas seleccionado. Puedes ingresar uno nuevo con el botón <strong>Nuevo Pedido</strong>.
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL: REGISTRAR NUEVO PEDIDO DESDE ADMINISTRADOR                         -->
+<!-- ========================================================================= -->
+<div class="modal-overlay create-modal-overlay screen-only" [class.open]="isCreateModalOpen()" (click)="closeCreateModal()">
+  @if (isCreateModalOpen()) {
+    <div class="modal-content create-modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div style="display: flex; align-items: baseline; gap: 0.8rem;">
+          <h2>Registrar Nuevo Pedido</h2>
+          <span class="order-id">Ingreso Directo CRM</span>
         </div>
-        <button class="btn-outline" (click)="loadOrders()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        <button type="button" class="btn-close" (click)="closeCreateModal()" aria-label="Cerrar formulario de pedido">
+          <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
-          Actualizar
         </button>
       </div>
-    </div>
 
-    <!-- TABLA DE PEDIDOS -->
-    <div class="data-panel">
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>ID Pedido</th>
-              <th>Cliente</th>
-              <th>Fecha</th>
-              <th>Total / Pago</th>
-              <th>Estado</th>
-              <th style="text-align: center;">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (isLoading()) {
-              @for (i of [1,2,3,4,5]; track i) {
-                <tr><td colspan="6"><div class="skeleton-row"></div></td></tr>
-              }
+      <div class="modal-body create-modal-body">
+        <!-- COLUMNA IZQUIERDA: PRODUCTOS Y RESUMEN -->
+        <div class="modal-main-col">
+          <div class="detail-section">
+            <h3 class="section-title">1. Productos del Pedido</h3>
+
+            @if (isLoadingProducts()) {
+              <div class="skeleton-row"></div>
             } @else {
-              @for (order of orders(); track order.id) {
-                <tr (click)="openOrderDetails(order)">
-                  <td class="col-id">{{ order.id }}</td>
-                  <td class="col-customer">
-                    {{ order.customer }}
-                    <small>{{ order.email }}</small>
-                  </td>
-                  <td class="col-date">{{ formatDate(order.created_at) }}</td>
-                  <td class="col-total">
-                    <div class="total-primary-val">\${{ order.total_amount | number:'1.2-2' }}</div>
-                    @if (order.paid_amount > 0 && order.paid_amount < order.total_amount) {
-                      <div class="badge-partial-abono">Abonado: \${{ order.paid_amount | number:'1.2-2' }} (Saldo: \${{ getPendingBalance(order) | number:'1.2-2' }})</div>
-                    } @else if (order.paid_amount >= order.total_amount && order.total_amount > 0) {
-                      <div class="badge-full-abono">✓ Totalmente cubierto</div>
-                    }
-                  </td>
-                  <td>
-                    <span class="status-badge" [ngClass]="order.status">{{ order.status }}</span>
-                  </td>
-                  <td style="text-align: center;">
-                    <button class="btn-view" (click)="openOrderDetails(order); $event.stopPropagation()">Ver Detalles</button>
-                  </td>
-                </tr>
-              }
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- MODAL DE DETALLES DEL PEDIDO -->
-    <div class="modal-overlay" [class.open]="isModalOpen()" (click)="closeModal()">
-
-      @if (selectedOrder()) {
-        <div class="modal-content printable-receipt" (click)="$event.stopPropagation()">
-
-          <!-- CABECERA PARA PANTALLA (oculta en print) -->
-          <div class="modal-header screen-only">
-            <div style="display: flex; align-items: baseline; gap: 0.8rem;">
-              <h2>Detalle del Pedido</h2>
-              <span class="order-id">{{ selectedOrder().id }}</span>
-            </div>
-            <button class="btn-close" (click)="closeModal()" aria-label="Cerrar modal">
-              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- ENCABEZADO DE COMPROBANTE (Diseño oficial impreso / PDF) -->
-          <div class="print-invoice-header">
-            <div class="invoice-brand-wrapper">
-              <img src="https://qgbwjkjgnyaynctlqxvq.supabase.co/storage/v1/object/public/views/LOGO-ESTANCOS_3B_512X512.png" alt="Estancos Destilería Artesanal Ecuatoriana" class="invoice-logo">
-              <div class="invoice-brand">
-                <h1 class="brand-title">ESTANCOS</h1>
-                <p class="brand-sub">Destilería Artesanal Ecuatoriana</p>
-                <p class="brand-meta">RUC: 1724450208001 | Quito, Ecuador | estancos.d.c&#64;outlook.com</p>
-              </div>
-            </div>
-            <div class="invoice-meta-box">
-              <div class="invoice-title">COMPROBANTE DE VENTA</div>
-              <div class="invoice-number">N° {{ selectedOrder().id }}</div>
-              <div class="invoice-date"><strong>Fecha:</strong> {{ formatDate(selectedOrder().created_at) }}</div>
-              <div class="invoice-status"><strong>Estado:</strong> {{ (selectedOrder().status || 'pendiente') | uppercase }}</div>
-              @if (selectedOrder().paid_amount > 0) {
-                <div class="invoice-abono"><strong>Abono:</strong> \${{ selectedOrder().paid_amount | number:'1.2-2' }}</div>
-                <div class="invoice-saldo"><strong>Saldo:</strong> \${{ getPendingBalance(selectedOrder()) | number:'1.2-2' }}</div>
-              }
-            </div>
-          </div>
-
-          <div class="modal-body">
-            <!-- Columna Izquierda: Productos e Info -->
-            <div class="modal-main-col">
-              
-              <!-- SECCIÓN: PRODUCTOS -->
-              <div class="detail-section">
-                <h3 class="section-title">Productos del Pedido</h3>
-
-                @if (isLoadingDetails()) {
-                  <div class="skeleton-row"></div><div class="skeleton-row"></div>
-                } @else {
-                  <div class="order-items-table-wrapper">
-                    <table class="receipt-items-table">
-                      <thead>
-                        <tr>
-                          <th>Descripción</th>
-                          <th style="text-align: center;">Cant.</th>
-                          <th style="text-align: right;">P. Unit</th>
-                          <th style="text-align: right;">Total</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (item of orderItems(); track item.product_name) {
-                          <tr>
-                            <td class="item-name-cell">{{ item.product_name }}</td>
-                            <td style="text-align: center;">{{ item.quantity }}</td>
-                            <td style="text-align: right;">\${{ item.unit_price | number:'1.2-2' }}</td>
-                            <td style="text-align: right; font-weight: 600;">\${{ (item.quantity * item.unit_price) | number:'1.2-2' }}</td>
-                          </tr>
-                        }
-                      </tbody>
-                      <tfoot>
-                        @if (selectedOrder().paid_amount > 0) {
-                          <tr class="tfoot-subrow">
-                            <td colspan="3" style="text-align: right; font-weight: 600;">TOTAL DEL PEDIDO:</td>
-                            <td style="text-align: right; font-weight: 600;">\${{ selectedOrder().total_amount | number:'1.2-2' }}</td>
-                          </tr>
-                          <tr class="tfoot-abono-row">
-                            <td colspan="3" style="text-align: right; font-weight: 600; color: #10b981;">ABONO REGISTRADO:</td>
-                            <td style="text-align: right; font-weight: 600; color: #10b981;">- \${{ selectedOrder().paid_amount | number:'1.2-2' }}</td>
-                          </tr>
-                          <tr class="tfoot-total">
-                            <td colspan="3" style="text-align: right; font-weight: 700;">SALDO PENDIENTE:</td>
-                            <td style="text-align: right; font-weight: 700;" class="grand-total-val">\${{ getPendingBalance(selectedOrder()) | number:'1.2-2' }}</td>
-                          </tr>
-                        } @else {
-                          <tr class="tfoot-total">
-                            <td colspan="3" style="text-align: right; font-weight: 700;">TOTAL A PAGAR:</td>
-                            <td style="text-align: right; font-weight: 700;" class="grand-total-val">\${{ selectedOrder().total_amount | number:'1.2-2' }}</td>
-                          </tr>
-                        }
-                      </tfoot>
-                    </table>
-                  </div>
-                }
-              </div>
-
-              <!-- SECCIÓN: DATOS DE FACTURACIÓN -->
-              <div class="detail-section billing-detail-card">
-                <h3 class="section-title">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="margin-right: 6px; vertical-align: middle;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  Datos de Facturación
-                </h3>
-                <div class="info-grid">
-                  <div class="info-row">
-                    <span class="info-label">Razón Social / Nombre:</span>
-                    <span class="info-value highlight-val">{{ selectedOrder().billing_razon_social || 'Consumidor Final' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">RUC / Cédula:</span>
-                    <span class="info-value">{{ selectedOrder().billing_ruc_ci || '9999999999999' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">Correo Registrado:</span>
-                    <span class="info-value">{{ selectedOrder().email || 'Sin correo' }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- SECCIÓN: INFORMACIÓN DE ENVÍO -->
-              <div class="detail-section shipping-detail-card">
-                <h3 class="section-title">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="margin-right: 6px; vertical-align: middle;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  Información de Entrega
-                </h3>
-                <div class="info-grid">
-                  <div class="info-row">
-                    <span class="info-label">Destinatario:</span>
-                    <span class="info-value">{{ selectedOrder().customer }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">Teléfono:</span>
-                    <span class="info-value">{{ selectedOrder().shipping_address?.phone || 'No especificado' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">Dirección:</span>
-                    <span class="info-value">{{ selectedOrder().shipping_address?.address || 'No especificada' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">Sector / Ciudad:</span>
-                    <span class="info-value">{{ selectedOrder().shipping_address?.sector }}, {{ selectedOrder().shipping_address?.city }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- PIE DE PÁGINA IMPRESO / PDF -->
-              <div class="print-invoice-footer">
-                <p class="print-thanks">¡Gracias por confiar en Estancos Destilería Artesanal Ecuatoriana!</p>
-                <p class="print-disclaimer">Documento de control interno y comprobante de pedido web emitido por Estancos D.C.</p>
-              </div>
-
-            </div>
-
-            <!-- Columna Derecha: Gestión de Estado & Acciones de Factura (Ocultas en Impresión) -->
-            <div class="modal-side-col screen-only">
-              
-              <!-- ACCIONES DE FACTURACIÓN Y COMPROBANTE -->
-              <div class="detail-section action-card">
-                <h3 class="section-title">Comprobante y Envío</h3>
-                <div class="receipt-actions">
-                  <button class="btn-action-pdf" (click)="printReceipt()">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                    Generar Comprobante PDF
-                  </button>
-
-                  <button class="btn-action-email" (click)="sendInvoiceEmail()">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    Enviar Factura al Cliente
-                  </button>
-                </div>
-              </div>
-
-              <!-- GESTIÓN DE ABONO / PAGO PARCIAL -->
-              <div class="detail-section abono-card">
-                <h3 class="section-title">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="margin-right: 6px; vertical-align: middle;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  Abono del Pedido
-                </h3>
-
-                <!-- Resumen de Estado de Pago -->
-                <div class="abono-summary-box">
-                  <div class="abono-stat">
-                    <span class="abono-stat-label">Total Pedido</span>
-                    <span class="abono-stat-val">\${{ selectedOrder().total_amount | number:'1.2-2' }}</span>
-                  </div>
-                  <div class="abono-stat abono-stat-paid">
-                    <span class="abono-stat-label">Abonado</span>
-                    <span class="abono-stat-val">\${{ (selectedOrder().paid_amount || 0) | number:'1.2-2' }}</span>
-                  </div>
-                  <div class="abono-stat abono-stat-pending">
-                    <span class="abono-stat-label">Saldo Pendiente</span>
-                    <span class="abono-stat-val">\${{ getPendingBalance(selectedOrder()) | number:'1.2-2' }}</span>
-                  </div>
-                </div>
-
-                <!-- Input y controles de Abono -->
-                <div class="abono-controls">
-                  <label class="abono-input-label">Monto de Abono ($):</label>
-                  
-                  <div class="abono-input-wrapper">
-                    <span class="currency-prefix">$</span>
-                    <input
-                      type="number"
-                      class="abono-input"
-                      [min]="0"
-                      [max]="selectedOrder().total_amount"
-                      step="0.01"
-                      [ngModel]="abonoInput()"
-                      (ngModelChange)="abonoInput.set($event)"
-                      placeholder="0.00"
-                    />
-                  </div>
-
-                  <!-- Accesos rápidos -->
-                  <div class="abono-quick-buttons">
-                    <button type="button" class="btn-quick" (click)="setQuickAbono(0.5)">50%</button>
-                    <button type="button" class="btn-quick" (click)="setQuickAbono(1.0)">100% (Total)</button>
-                    <button type="button" class="btn-quick btn-quick-reset" (click)="setQuickAbono(0)">$0 (Sin abono)</button>
-                  </div>
-
-                  <button
-                    class="btn-abono-save"
-                    [disabled]="isSavingAbono()"
-                    (click)="saveAbono()"
+              <div class="product-adder-grid">
+                <div class="crm-field field-product">
+                  <label for="newOrderProduct">Producto del Catálogo</label>
+                  <select
+                    id="newOrderProduct"
+                    class="crm-input"
+                    [ngModel]="selectedProductId()"
+                    (ngModelChange)="onProductSelectionChange($event)"
                   >
-                    {{ isSavingAbono() ? 'Guardando Abono...' : 'Registrar / Guardar Abono' }}
-                  </button>
-                </div>
-              </div>
-
-              <!-- GESTIÓN DE ESTADO -->
-              <div class="detail-section">
-                <h3 class="section-title">Gestión del Pedido</h3>
-
-                <div class="status-actions">
-                  <label style="display: block; font-size: 0.8rem; color: var(--crm-text-muted); margin-bottom: 0.5rem; text-transform: uppercase;">Estado Actual:</label>
-                  <span class="status-badge" [ngClass]="selectedOrder().status" style="margin-bottom: 1.5rem; display: inline-flex;">{{ selectedOrder().status }}</span>
-
-                  <label style="display: block; font-size: 0.8rem; color: var(--crm-text-muted); margin-bottom: 0.5rem; text-transform: uppercase; margin-top: 1rem;">Cambiar a:</label>
-                  <!-- Selector simple usando [value] en Angular 17+ con Signals locales -->
-                  <select class="status-select" #statusSelect [value]="selectedOrder().status">
-                    <option value="pendiente">Pendiente</option>
-                    <option value="pagado">Pagado / Aprobado</option>
-                    <option value="procesando">Procesando (En destilería)</option>
-                    <option value="enviado">Enviado (En camino)</option>
-                    <option value="entregado">Entregado</option>
-                    <option value="cancelado">Cancelado</option>
+                    @for (product of catalogProducts(); track product.id) {
+                      <option [value]="product.id">
+                        {{ product.name }} — ${{ getEffectiveProductPrice(product) | number:'1.2-2' }}
+                      </option>
+                    }
                   </select>
-
-                  <button class="btn-primary" [disabled]="isUpdating()" (click)="updateStatus(statusSelect.value)">
-                    {{ isUpdating() ? 'Guardando...' : 'Actualizar Estado' }}
-                  </button>
                 </div>
 
+                <div class="crm-field field-qty">
+                  <label for="newOrderQty">Cant.</label>
+                  <input
+                    id="newOrderQty"
+                    type="number"
+                    min="1"
+                    class="crm-input"
+                    [ngModel]="itemQuantityInput()"
+                    (ngModelChange)="itemQuantityInput.set($event)"
+                  >
+                </div>
+
+                <div class="crm-field field-price">
+                  <label for="newOrderPrice">P. Unit ($)</label>
+                  <input
+                    id="newOrderPrice"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    class="crm-input"
+                    [ngModel]="itemUnitPriceInput()"
+                    (ngModelChange)="itemUnitPriceInput.set($event)"
+                  >
+                </div>
+
+                <div class="crm-field field-add-btn">
+                  <label>&nbsp;</label>
+                  <button type="button" class="btn-add-item" (click)="addProductToDraft()">
+                    + Agregar
+                  </button>
+                </div>
               </div>
+            }
 
+            <!-- Lista de productos agregados -->
+            <div class="draft-items-box">
+              @if (draftItems().length === 0) {
+                <p class="empty-draft-msg">
+                  Aún no has agregado productos. Selecciona un licor o producto del catálogo y pulsa <strong>+ Agregar</strong>.
+                </p>
+              } @else {
+                <div class="order-items-table-wrapper">
+                  <table class="receipt-items-table">
+                    <thead>
+                      <tr>
+                        <th>Producto</th>
+                        <th style="text-align: center;">Cant.</th>
+                        <th style="text-align: right;">P. Unit</th>
+                        <th style="text-align: right;">Subtotal</th>
+                        <th style="text-align: center;">Quitar</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of draftItems(); track item.product_id + '-' + item.unit_price; let idx = $index) {
+                        <tr>
+                          <td class="item-name-cell">{{ item.product_name }}</td>
+                          <td style="text-align: center;">
+                            <div class="qty-stepper">
+                              <button type="button" class="btn-qty" (click)="updateDraftItemQuantity(idx, -1)" aria-label="Disminuir cantidad">−</button>
+                              <span>{{ item.quantity }}</span>
+                              <button type="button" class="btn-qty" (click)="updateDraftItemQuantity(idx, 1)" aria-label="Aumentar cantidad">+</button>
+                            </div>
+                          </td>
+                          <td style="text-align: right;">${{ item.unit_price | number:'1.2-2' }}</td>
+                          <td style="text-align: right; font-weight: 600;">${{ (item.quantity * item.unit_price) | number:'1.2-2' }}</td>
+                          <td style="text-align: center;">
+                            <button type="button" class="btn-remove-item" (click)="removeDraftItem(idx)" title="Eliminar producto" aria-label="Eliminar producto">×</button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                    <tfoot>
+                      <tr class="tfoot-total">
+                        <td colspan="3" style="text-align: right; font-weight: 700;">TOTAL DEL PEDIDO:</td>
+                        <td colspan="2" style="text-align: right; font-weight: 700;" class="grand-total-val">
+                          ${{ draftOrderTotal() | number:'1.2-2' }}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              }
             </div>
+          </div>
 
+          <!-- SECCIÓN: ENTREGA -->
+          <div class="detail-section">
+            <h3 class="section-title">2. Información de Entrega</h3>
+            <div class="crm-form-grid">
+              <div class="crm-field">
+                <label for="newShippingCity">Ciudad</label>
+                <input
+                  id="newShippingCity"
+                  type="text"
+                  class="crm-input"
+                  placeholder="Ej. Quito"
+                  [ngModel]="newShippingCity()"
+                  (ngModelChange)="newShippingCity.set($event)"
+                >
+              </div>
+              <div class="crm-field">
+                <label for="newShippingSector">Sector / Barrio</label>
+                <input
+                  id="newShippingSector"
+                  type="text"
+                  class="crm-input"
+                  placeholder="Ej. Cumbayá / Valle de los Chillos"
+                  [ngModel]="newShippingSector()"
+                  (ngModelChange)="newShippingSector.set($event)"
+                >
+              </div>
+              <div class="crm-field crm-field-full">
+                <label for="newShippingAddress">Dirección de Envío / Retiro</label>
+                <input
+                  id="newShippingAddress"
+                  type="text"
+                  class="crm-input"
+                  placeholder="Calle principal, numeración y referencia (o Retiro en destilería)"
+                  [ngModel]="newShippingAddress()"
+                  (ngModelChange)="newShippingAddress.set($event)"
+                >
+              </div>
+            </div>
           </div>
         </div>
-      }
+
+        <!-- COLUMNA DERECHA: CLIENTE, FACTURACIÓN Y PAGO -->
+        <div class="modal-side-col">
+          <div class="detail-section">
+            <h3 class="section-title">3. Cliente y Facturación</h3>
+            <div class="crm-form-stack">
+              <div class="crm-field">
+                <label for="newCustomerName">Nombre del Cliente / Destinatario *</label>
+                <input
+                  id="newCustomerName"
+                  type="text"
+                  class="crm-input"
+                  placeholder="Ej. María Fernanda López"
+                  [ngModel]="newCustomerName()"
+                  (ngModelChange)="newCustomerName.set($event)"
+                >
+              </div>
+
+              <div class="crm-field">
+                <label for="newCustomerPhone">Teléfono / WhatsApp</label>
+                <input
+                  id="newCustomerPhone"
+                  type="tel"
+                  class="crm-input"
+                  placeholder="Ej. 0998581721"
+                  [ngModel]="newCustomerPhone()"
+                  (ngModelChange)="newCustomerPhone.set($event)"
+                >
+              </div>
+
+              <div class="crm-field">
+                <label for="newCustomerEmail">Correo Electrónico</label>
+                <input
+                  id="newCustomerEmail"
+                  type="email"
+                  class="crm-input"
+                  placeholder="cliente@correo.com (opcional)"
+                  [ngModel]="newCustomerEmail()"
+                  (ngModelChange)="newCustomerEmail.set($event)"
+                >
+              </div>
+
+              <div class="crm-field">
+                <label for="newBillingRazonSocial">Razón Social / Nombre Factura</label>
+                <input
+                  id="newBillingRazonSocial"
+                  type="text"
+                  class="crm-input"
+                  placeholder="Si queda vacío usa el nombre del cliente"
+                  [ngModel]="newBillingRazonSocial()"
+                  (ngModelChange)="newBillingRazonSocial.set($event)"
+                >
+              </div>
+
+              <div class="crm-field">
+                <label for="newBillingRucCi">RUC / Cédula</label>
+                <input
+                  id="newBillingRucCi"
+                  type="text"
+                  class="crm-input"
+                  placeholder="9999999999999 (Consumidor Final)"
+                  [ngModel]="newBillingRucCi()"
+                  (ngModelChange)="newBillingRucCi.set($event)"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- ESTADO INICIAL Y ABONO -->
+          <div class="detail-section abono-card">
+            <h3 class="section-title">4. Estado y Pago Inicial</h3>
+            <div class="abono-summary-box">
+              <div class="abono-stat">
+                <span class="abono-stat-label">Total</span>
+                <span class="abono-stat-val">${{ draftOrderTotal() | number:'1.2-2' }}</span>
+              </div>
+              <div class="abono-stat abono-stat-paid">
+                <span class="abono-stat-label">Abono</span>
+                <span class="abono-stat-val">${{ (newOrderPaidAmount() || 0) | number:'1.2-2' }}</span>
+              </div>
+              <div class="abono-stat abono-stat-pending">
+                <span class="abono-stat-label">Saldo</span>
+                <span class="abono-stat-val">${{ draftPendingBalance() | number:'1.2-2' }}</span>
+              </div>
+            </div>
+
+            <div class="crm-form-stack">
+              <div class="crm-field">
+                <label for="newOrderStatus">Estado Inicial</label>
+                <select
+                  id="newOrderStatus"
+                  class="status-select"
+                  style="margin-bottom: 0;"
+                  [ngModel]="newOrderStatus()"
+                  (ngModelChange)="newOrderStatus.set($event)"
+                >
+                  <option value="pendiente">Pendiente</option>
+                  <option value="pagado">Pagado / Aprobado</option>
+                  <option value="procesando">Procesando (En destilería)</option>
+                  <option value="enviado">Enviado (En camino)</option>
+                  <option value="entregado">Entregado</option>
+                </select>
+              </div>
+
+              <div class="crm-field">
+                <label for="newOrderPaidAmount">Abono Inicial ($)</label>
+                <div class="abono-input-wrapper">
+                  <span class="currency-prefix">$</span>
+                  <input
+                    id="newOrderPaidAmount"
+                    type="number"
+                    class="abono-input"
+                    min="0"
+                    [max]="draftOrderTotal()"
+                    step="0.01"
+                    [ngModel]="newOrderPaidAmount()"
+                    (ngModelChange)="newOrderPaidAmount.set($event)"
+                    placeholder="0.00"
+                  >
+                </div>
+              </div>
+
+              <div class="abono-quick-buttons">
+                <button type="button" class="btn-quick" (click)="setQuickNewOrderAbono(0.5)">50%</button>
+                <button type="button" class="btn-quick" (click)="setQuickNewOrderAbono(1)">100% (Total)</button>
+                <button type="button" class="btn-quick btn-quick-reset" (click)="setQuickNewOrderAbono(0)">$0</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="create-modal-actions">
+            <button
+              type="button"
+              class="btn-abono-save"
+              [disabled]="isCreatingOrder() || draftItems().length === 0 || !newCustomerName().trim()"
+              (click)="submitNewOrder()"
+            >
+              {{ isCreatingOrder() ? 'Guardando Pedido...' : 'Guardar Pedido en Base de Datos' }}
+            </button>
+            <button type="button" class="btn-action-email" (click)="closeCreateModal()" [disabled]="isCreatingOrder()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
+  }
+</div>
+
+<!-- MODAL DE DETALLES DEL PEDIDO -->
+<div class="modal-overlay" [class.open]="isModalOpen()" (click)="closeModal()">
+
+  @if (selectedOrder()) {
+    <div class="modal-content printable-receipt" (click)="$event.stopPropagation()">
+
+      <!-- CABECERA PARA PANTALLA (oculta en print) -->
+      <div class="modal-header screen-only">
+        <div style="display: flex; align-items: baseline; gap: 0.8rem;">
+          <h2>Detalle del Pedido</h2>
+          <span class="order-id">{{ selectedOrder().id }}</span>
+        </div>
+        <button type="button" class="btn-close" (click)="closeModal()" aria-label="Cerrar modal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- ENCABEZADO DE COMPROBANTE (Diseño oficial impreso / PDF) -->
+      <div class="print-invoice-header">
+        <div class="invoice-brand-wrapper">
+          <img src="https://qgbwjkjgnyaynctlqxvq.supabase.co/storage/v1/object/public/views/LOGO-ESTANCOS_3B_512X512.png" alt="Estancos Destilería Artesanal Ecuatoriana" class="invoice-logo">
+          <div class="invoice-brand">
+            <h1 class="brand-title">ESTANCOS</h1>
+            <p class="brand-sub">Destilería Artesanal Ecuatoriana</p>
+            <p class="brand-meta">RUC: 1724450208001 | Quito, Ecuador | estancos.d.c&#64;outlook.com</p>
+          </div>
+        </div>
+        <div class="invoice-meta-box">
+          <div class="invoice-title">COMPROBANTE DE VENTA</div>
+          <div class="invoice-number">N° {{ selectedOrder().id }}</div>
+          <div class="invoice-date"><strong>Fecha:</strong> {{ formatDate(selectedOrder().created_at) }}</div>
+          <div class="invoice-status"><strong>Estado:</strong> {{ (selectedOrder().status || 'pendiente') | uppercase }}</div>
+          @if (selectedOrder().paid_amount > 0) {
+            <div class="invoice-abono"><strong>Abono:</strong> ${{ selectedOrder().paid_amount | number:'1.2-2' }}</div>
+            <div class="invoice-saldo"><strong>Saldo:</strong> ${{ getPendingBalance(selectedOrder()) | number:'1.2-2' }}</div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Columna Izquierda: Productos e Info -->
+        <div class="modal-main-col">
+
+          <!-- SECCIÓN: PRODUCTOS -->
+          <div class="detail-section">
+            <h3 class="section-title">Productos del Pedido</h3>
+
+            @if (isLoadingDetails()) {
+              <div class="skeleton-row"></div><div class="skeleton-row"></div>
+            } @else {
+              <div class="order-items-table-wrapper">
+                <table class="receipt-items-table">
+                  <thead>
+                    <tr>
+                      <th>Descripción</th>
+                      <th style="text-align: center;">Cant.</th>
+                      <th style="text-align: right;">P. Unit</th>
+                      <th style="text-align: right;">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of orderItems(); track item.product_name + '-' + $index) {
+                      <tr>
+                        <td class="item-name-cell">{{ item.product_name }}</td>
+                        <td style="text-align: center;">{{ item.quantity }}</td>
+                        <td style="text-align: right;">${{ item.unit_price | number:'1.2-2' }}</td>
+                        <td style="text-align: right; font-weight: 600;">${{ (item.quantity * item.unit_price) | number:'1.2-2' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    @if (selectedOrder().paid_amount > 0) {
+                      <tr class="tfoot-subrow">
+                        <td colspan="3" style="text-align: right; font-weight: 600;">TOTAL DEL PEDIDO:</td>
+                        <td style="text-align: right; font-weight: 600;">${{ selectedOrder().total_amount | number:'1.2-2' }}</td>
+                      </tr>
+                      <tr class="tfoot-abono-row">
+                        <td colspan="3" style="text-align: right; font-weight: 600; color: #10b981;">ABONO REGISTRADO:</td>
+                        <td style="text-align: right; font-weight: 600; color: #10b981;">- ${{ selectedOrder().paid_amount | number:'1.2-2' }}</td>
+                      </tr>
+                      <tr class="tfoot-total">
+                        <td colspan="3" style="text-align: right; font-weight: 700;">SALDO PENDIENTE:</td>
+                        <td style="text-align: right; font-weight: 700;" class="grand-total-val">${{ getPendingBalance(selectedOrder()) | number:'1.2-2' }}</td>
+                      </tr>
+                    } @else {
+                      <tr class="tfoot-total">
+                        <td colspan="3" style="text-align: right; font-weight: 700;">TOTAL A PAGAR:</td>
+                        <td style="text-align: right; font-weight: 700;" class="grand-total-val">${{ selectedOrder().total_amount | number:'1.2-2' }}</td>
+                      </tr>
+                    }
+                  </tfoot>
+                </table>
+              </div>
+            }
+          </div>
+
+          <!-- SECCIÓN: DATOS DE FACTURACIÓN -->
+          <div class="detail-section billing-detail-card">
+            <h3 class="section-title">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="margin-right: 6px; vertical-align: middle;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Datos de Facturación
+            </h3>
+            <div class="info-grid">
+              <div class="info-row">
+                <span class="info-label">Razón Social / Nombre:</span>
+                <span class="info-value highlight-val">{{ selectedOrder().billing_razon_social || 'Consumidor Final' }}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">RUC / Cédula:</span>
+                <span class="info-value">{{ selectedOrder().billing_ruc_ci || '9999999999999' }}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Correo Registrado:</span>
+                <span class="info-value">{{ selectedOrder().email || 'Sin correo' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN: INFORMACIÓN DE ENVÍO -->
+          <div class="detail-section shipping-detail-card">
+            <h3 class="section-title">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="margin-right: 6px; vertical-align: middle;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Información de Entrega
+            </h3>
+            <div class="info-grid">
+              <div class="info-row">
+                <span class="info-label">Destinatario:</span>
+                <span class="info-value">{{ selectedOrder().customer }}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Teléfono:</span>
+                <span class="info-value">{{ selectedOrder().shipping_address?.phone || 'No especificado' }}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Dirección:</span>
+                <span class="info-value">{{ selectedOrder().shipping_address?.address || 'No especificada' }}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Sector / Ciudad:</span>
+                <span class="info-value">{{ selectedOrder().shipping_address?.sector }}{{ selectedOrder().shipping_address?.sector && selectedOrder().shipping_address?.city ? ', ' : '' }}{{ selectedOrder().shipping_address?.city || (!selectedOrder().shipping_address?.sector ? 'No especificado' : '') }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PIE DE PÁGINA IMPRESO / PDF -->
+          <div class="print-invoice-footer">
+            <p class="print-thanks">¡Gracias por confiar en Estancos Destilería Artesanal Ecuatoriana!</p>
+            <p class="print-disclaimer">Documento de control interno y comprobante de pedido web emitido por Estancos D.C.</p>
+          </div>
+
+        </div>
+
+        <!-- Columna Derecha: Gestión de Estado & Acciones de Factura (Ocultas en Impresión) -->
+        <div class="modal-side-col screen-only">
+
+          <!-- ACCIONES DE FACTURACIÓN Y COMPROBANTE -->
+          <div class="detail-section action-card">
+            <h3 class="section-title">Comprobante y Envío</h3>
+            <div class="receipt-actions">
+              <button type="button" class="btn-action-pdf" (click)="printReceipt()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Generar Comprobante PDF
+              </button>
+
+              <button type="button" class="btn-action-email" (click)="sendInvoiceEmail()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                Enviar Factura al Cliente
+              </button>
+            </div>
+          </div>
+
+          <!-- GESTIÓN DE ABONO / PAGO PARCIAL -->
+          <div class="detail-section abono-card">
+            <h3 class="section-title">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="margin-right: 6px; vertical-align: middle;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Abono del Pedido
+            </h3>
+
+            <!-- Resumen de Estado de Pago -->
+            <div class="abono-summary-box">
+              <div class="abono-stat">
+                <span class="abono-stat-label">Total Pedido</span>
+                <span class="abono-stat-val">${{ selectedOrder().total_amount | number:'1.2-2' }}</span>
+              </div>
+              <div class="abono-stat abono-stat-paid">
+                <span class="abono-stat-label">Abonado</span>
+                <span class="abono-stat-val">${{ (selectedOrder().paid_amount || 0) | number:'1.2-2' }}</span>
+              </div>
+              <div class="abono-stat abono-stat-pending">
+                <span class="abono-stat-label">Saldo Pendiente</span>
+                <span class="abono-stat-val">${{ getPendingBalance(selectedOrder()) | number:'1.2-2' }}</span>
+              </div>
+            </div>
+
+            <!-- Input y controles de Abono -->
+            <div class="abono-controls">
+              <label class="abono-input-label">Monto de Abono ($):</label>
+
+              <div class="abono-input-wrapper">
+                <span class="currency-prefix">$</span>
+                <input
+                  type="number"
+                  class="abono-input"
+                  [min]="0"
+                  [max]="selectedOrder().total_amount"
+                  step="0.01"
+                  [ngModel]="abonoInput()"
+                  (ngModelChange)="abonoInput.set($event)"
+                  placeholder="0.00"
+                >
+              </div>
+
+              <!-- Accesos rápidos -->
+              <div class="abono-quick-buttons">
+                <button type="button" class="btn-quick" (click)="setQuickAbono(0.5)">50%</button>
+                <button type="button" class="btn-quick" (click)="setQuickAbono(1.0)">100% (Total)</button>
+                <button type="button" class="btn-quick btn-quick-reset" (click)="setQuickAbono(0)">$0 (Sin abono)</button>
+              </div>
+
+              <button
+                type="button"
+                class="btn-abono-save"
+                [disabled]="isSavingAbono()"
+                (click)="saveAbono()"
+              >
+                {{ isSavingAbono() ? 'Guardando Abono...' : 'Registrar / Guardar Abono' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- GESTIÓN DE ESTADO -->
+          <div class="detail-section">
+            <h3 class="section-title">Gestión del Pedido</h3>
+
+            <div class="status-actions">
+              <label style="display: block; font-size: 0.8rem; color: var(--crm-text-muted); margin-bottom: 0.5rem; text-transform: uppercase;">Estado Actual:</label>
+              <span class="status-badge" [ngClass]="selectedOrder().status" style="margin-bottom: 1.5rem; display: inline-flex;">{{ selectedOrder().status }}</span>
+
+              <label style="display: block; font-size: 0.8rem; color: var(--crm-text-muted); margin-bottom: 0.5rem; text-transform: uppercase; margin-top: 1rem;">Cambiar a:</label>
+              <select class="status-select" #statusSelect [value]="selectedOrder().status">
+                <option value="pendiente">Pendiente</option>
+                <option value="pagado">Pagado / Aprobado</option>
+                <option value="procesando">Procesando (En destilería)</option>
+                <option value="enviado">Enviado (En camino)</option>
+                <option value="entregado">Entregado</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+
+              <button type="button" class="btn-primary" [disabled]="isUpdating()" (click)="updateStatus(statusSelect.value)">
+                {{ isUpdating() ? 'Guardando...' : 'Actualizar Estado' }}
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  }
+</div>
 
 <app-dialog [message]="dialogMessage()" [type]="dialogType()" (closeDialog)="closeDialog()"></app-dialog>

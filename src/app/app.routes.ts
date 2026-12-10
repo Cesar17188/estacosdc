@@ -75,9 +75,9 @@ export const routes: Routes = [
   {
     path: 'rommeliers',
     loadComponent: () => import('./pages/rommeliers-page/rommeliers-page').then(m => m.RommeliersPage),
-    title: 'Nuestros Rommeliers | Fundadores y Maestros Destiladores de Estancos',
+    title: 'Nuestros Maestros Destiladores | Fundadores de Estancos',
     data: {
-      description: 'Conoce a los visionarios detrás de Estancos Distilling Co. Nuestros rommeliers combinan tradición y técnica para crear destilados excepcionales y sus procesos de creación.',
+      description: 'Conoce a los visionarios detrás de Estancos Distilling Co. Nuestros Maestros Destiladores combinan tradición y técnica para crear destilados excepcionales y sus procesos de creación.',
       ogImage: 'https://qgbwjkjgnyaynctlqxvq.supabase.co/storage/v1/object/public/views/RichardMaster.jpeg'
     }
   },

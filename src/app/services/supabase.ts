@@ -2,6 +2,27 @@ import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../env/environment';
 
+export interface AdminOrderItemInput {
+  product_id: string;
+  product_name?: string;
+  quantity: number;
+  unit_price: number;
+}
+
+export interface AdminOrderInput {
+  fullName: string;
+  email: string;
+  phone: string;
+  city: string;
+  sector: string;
+  address: string;
+  billingRucCi?: string;
+  billingRazonSocial?: string;
+  status: string;
+  paidAmount: number;
+  items: AdminOrderItemInput[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -413,6 +434,70 @@ export class SupabaseService {
     const { error } = await this.supabase.from('orders').update(updateData).eq('id', orderId);
     if (error) throw error;
     return true;
+  }
+
+  /**
+   * Crea un nuevo pedido desde el panel de administrador en las tablas `orders` y `order_items`
+   * y devuelve el objeto mapeado listo para mostrarse e interactuar en la vista de Pedidos.
+   */
+  async createAdminOrder(orderInput: AdminOrderInput) {
+    if (!orderInput.items || orderInput.items.length === 0) {
+      throw new Error('Debes agregar al menos un producto al pedido.');
+    }
+
+    const orderId = crypto.randomUUID();
+    const totalAmount =
+      Math.round(
+        orderInput.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unit_price), 0) * 100
+      ) / 100;
+
+    const clampedPaidAmount = Math.min(Math.max(0, Number(orderInput.paidAmount || 0)), totalAmount);
+    const finalStatus =
+      orderInput.status === 'pendiente' && totalAmount > 0 && clampedPaidAmount >= totalAmount
+        ? 'pagado'
+        : orderInput.status || 'pendiente';
+
+    const orderData = {
+      id: orderId,
+      total_amount: totalAmount,
+      paid_amount: clampedPaidAmount,
+      contact_email: orderInput.email?.trim() || '',
+      status: finalStatus,
+      billing_ruc_ci: orderInput.billingRucCi?.trim() || '9999999999999',
+      billing_razon_social: orderInput.billingRazonSocial?.trim() || orderInput.fullName.trim() || 'Consumidor Final',
+      shipping_address: {
+        fullName: orderInput.fullName.trim(),
+        phone: orderInput.phone?.trim() || '',
+        city: orderInput.city?.trim() || '',
+        sector: orderInput.sector?.trim() || '',
+        address: orderInput.address?.trim() || '',
+      },
+    };
+
+    const { data: insertedOrder, error: orderError } = await this.supabase
+      .from('orders')
+      .insert([orderData])
+      .select('*')
+      .single();
+
+    if (orderError) throw orderError;
+
+    const itemsData = orderInput.items.map((item) => ({
+      order_id: orderId,
+      product_id: item.product_id,
+      quantity: Number(item.quantity),
+      unit_price: Number(item.unit_price),
+    }));
+
+    const { error: itemsError } = await this.supabase.from('order_items').insert(itemsData);
+
+    if (itemsError) {
+      await this.supabase.from('orders').delete().eq('id', orderId);
+      throw itemsError;
+    }
+
+    const mapped = this.mapOrdersForUI([insertedOrder]);
+    return mapped[0];
   }
 
   // --- GESTIÓN DE EMPRESAS (LEADS B2B) ---
