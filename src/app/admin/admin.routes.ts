@@ -4,6 +4,8 @@ import { AdminLogin } from './admin-login/admin-login';
 import { Dashboard } from './dashboard/dashboard';
 import { Pedidos } from './pedidos/pedidos';
 import { Catalogo } from './catalogo/catalogo';
+import { AdminEspirituosos } from './admin-espirituosos/admin-espirituosos';
+import { AdminCatas } from './admin-catas/admin-catas';
 import { Empresas } from './empresas/empresas';
 import { AdminProspectos } from './admin-prospectos/admin-prospectos';
 import { Reservas } from './reservas/reservas';
@@ -40,11 +42,29 @@ export const ADMIN_ROUTES: Routes = [
           description: 'Consulta y gestiona todos los pedidos realizados por los clientes.'
         }
       },
-      { path: 'catalogo',
-        component: Catalogo,
-        title: 'Gestión de Catálogo | Estancos',
+      { path: 'espirituosos',
+        component: AdminEspirituosos,
+        title: 'Gestión de Espirituosos (Rones y Whiskys) | Estancos',
         data: {
-          description: 'Administra los productos disponibles en el catálogo de Estancos Distilling Co.'
+          description: 'Administra los rones y whiskys artesanales, precios por botella/caja y notas de cata.'
+        }
+      },
+      { path: 'merchandising',
+        component: Catalogo,
+        title: 'Gestión de Merchandising | Estancos',
+        data: {
+          description: 'Administra los productos de merchandising, cristalería, indumentaria y accesorios.'
+        }
+      },
+      { path: 'catalogo',
+        redirectTo: 'merchandising',
+        pathMatch: 'full'
+      },
+      { path: 'catas',
+        component: AdminCatas,
+        title: 'Gestión de Catas y Experiencias | Estancos',
+        data: {
+          description: 'Administra las catas en la destilería y fuera de la destilería con maridaje.'
         }
       },
       { path: 'empresas',

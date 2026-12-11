@@ -119,10 +119,32 @@
                     [ngModel]="selectedProductId()"
                     (ngModelChange)="onProductSelectionChange($event)"
                   >
-                    @for (product of catalogProducts(); track product.id) {
-                      <option [value]="product.id">
-                        {{ product.name }} — ${{ getEffectiveProductPrice(product) | number:'1.2-2' }}
-                      </option>
+                    @if (spiritCatalogOptions().length > 0) {
+                      <optgroup label="Espirituosos (Rones y Whiskys)">
+                        @for (product of spiritCatalogOptions(); track product.id) {
+                          <option [value]="product.id">
+                            {{ product.name }} ({{ product.categoryLabel }}) — ${{ getEffectiveProductPrice(product) | number:'1.2-2' }}
+                          </option>
+                        }
+                      </optgroup>
+                    }
+                    @if (merchCatalogOptions().length > 0) {
+                      <optgroup label="Merchandising &amp; Accesorios">
+                        @for (product of merchCatalogOptions(); track product.id) {
+                          <option [value]="product.id">
+                            {{ product.name }} — ${{ getEffectiveProductPrice(product) | number:'1.2-2' }}
+                          </option>
+                        }
+                      </optgroup>
+                    }
+                    @if (tastingCatalogOptions().length > 0) {
+                      <optgroup label="Catas &amp; Experiencias">
+                        @for (product of tastingCatalogOptions(); track product.id) {
+                          <option [value]="product.id">
+                            {{ product.name }} ({{ product.categoryLabel }}) — ${{ getEffectiveProductPrice(product) | number:'1.2-2' }}
+                          </option>
+                        }
+                      </optgroup>
                     }
                   </select>
                 </div>

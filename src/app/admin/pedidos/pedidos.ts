@@ -1,18 +1,10 @@
 import { Component, computed, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminOrderItemInput, SupabaseService } from '../../services/supabase';
+import { AdminOrderItemInput, SellableCatalogItem, SupabaseService } from '../../services/supabase';
 import { Dialog } from '../../components/dialog/dialog';
 
-export interface CatalogProductOption {
-  id: string;
-  name: string;
-  category?: string;
-  price: number;
-  discount_price?: number | null;
-  stock_quantity?: number;
-  is_active?: boolean;
-}
+export interface CatalogProductOption extends SellableCatalogItem {}
 
 export interface DraftOrderItem extends AdminOrderItemInput {
   product_name: string;
@@ -56,6 +48,16 @@ export class Pedidos implements OnInit {
   editingOrderDisplayId = signal<string | null>(null);
   readonly isEditMode = computed(() => this.editingOrderId() !== null);
   catalogProducts = signal<CatalogProductOption[]>([]);
+
+  readonly spiritCatalogOptions = computed(() =>
+    this.catalogProducts().filter((p) => p.domain === 'spirit')
+  );
+  readonly merchCatalogOptions = computed(() =>
+    this.catalogProducts().filter((p) => p.domain === 'merchandising')
+  );
+  readonly tastingCatalogOptions = computed(() =>
+    this.catalogProducts().filter((p) => p.domain === 'tasting')
+  );
 
   // Campos del Formulario de Nuevo Pedido
   newCustomerName = signal<string>('');
@@ -128,20 +130,11 @@ export class Pedidos implements OnInit {
   async loadCatalogProducts(): Promise<void> {
     this.isLoadingProducts.set(true);
     try {
-      const products = await this.crmService.getAllProducts();
-      const mapped: CatalogProductOption[] = (products || []).map((p: any) => ({
-        id: p.id,
-        name: p.name,
-        category: p.category,
-        price: Number(p.price || 0),
-        discount_price: p.discount_price != null ? Number(p.discount_price) : null,
-        stock_quantity: p.stock_quantity,
-        is_active: p.is_active,
-      }));
-      this.catalogProducts.set(mapped);
+      const products = await this.crmService.getSellableCatalogForOrders();
+      this.catalogProducts.set(products || []);
 
-      if (mapped.length > 0 && !this.selectedProductId()) {
-        this.onProductSelectionChange(mapped[0].id);
+      if (products.length > 0 && !this.selectedProductId()) {
+        this.onProductSelectionChange(products[0].id);
       }
     } catch (error) {
       console.error('Error al cargar catálogo de productos:', error);

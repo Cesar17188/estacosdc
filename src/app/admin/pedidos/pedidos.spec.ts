@@ -31,9 +31,9 @@ describe('Pedidos', () => {
   beforeEach(async () => {
     supabaseMock = {
       getAllOrders: vi.fn().mockResolvedValue([existingOrder]),
-      getAllProducts: vi.fn().mockResolvedValue([
-        { id: 'prod-1', name: 'Ron Legarda', price: 45, discount_price: null, is_active: true },
-        { id: 'prod-2', name: 'Whisky Real Audiencia', price: 65, discount_price: 60, is_active: true },
+      getSellableCatalogForOrders: vi.fn().mockResolvedValue([
+        { id: 'prod-1', name: 'Ron Legarda', domain: 'spirit', categoryLabel: 'Ron', price: 45, discount_price: null, is_active: true },
+        { id: 'prod-2', name: 'Copa Glencairn', domain: 'merchandising', categoryLabel: 'Merch · Cristalería', price: 18, discount_price: null, is_active: true },
       ]),
       getOrderDetails: vi.fn().mockResolvedValue([
         { product_id: 'prod-1', product_name: 'Ron Legarda', quantity: 2, unit_price: 45 },

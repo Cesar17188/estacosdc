@@ -43,9 +43,15 @@
       .crm-content-scroll { flex-grow: 1; overflow-y: auto; padding: 2rem; background-color: var(--crm-bg-base); }
 
       /* ================= ESTILOS CATÁLOGO ================= */
-      .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; }
+      .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; }
       .page-title { font-family: var(--font-heading); font-size: 1.8rem; margin: 0 0 0.3rem 0; color: var(--crm-text-main); }
       .page-subtitle { margin: 0; font-size: 0.9rem; color: var(--crm-text-muted); }
+
+      .filter-tabs { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.5rem; }
+      .filter-tab { background: var(--crm-bg-card); border: 1px solid var(--crm-border); color: var(--crm-text-muted); padding: 0.5rem 0.95rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: all 0.2s ease; }
+      .filter-tab:hover { border-color: var(--crm-accent); color: var(--crm-text-main); }
+      .filter-tab.active { background: rgba(212, 175, 55, 0.16); border-color: var(--crm-accent); color: var(--crm-accent); }
+      .filter-tab .tab-count { font-size: 0.72rem; background: rgba(255,255,255,0.08); padding: 0.1rem 0.45rem; border-radius: 999px; }
 
       .btn-primary { background-color: var(--crm-accent); color: #121212; border: none; padding: 0.6rem 1.2rem; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; text-transform: uppercase; letter-spacing: 1px; justify-content: center; }
       .btn-primary:hover:not(:disabled) { background-color: #b5952f; transform: translateY(-1px); }
@@ -91,8 +97,8 @@
 
       .form-group { margin-bottom: 1.5rem; }
       label { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; color: var(--crm-text-muted); }
-      input[type="text"], input[type="number"], select { width: 100%; background-color: var(--crm-bg-base); border: 1px solid var(--crm-border); color: var(--crm-text-main); padding: 0.8rem; font-family: var(--font-ui); font-size: 0.95rem; border-radius: 4px; outline: none; transition: all 0.2s; color-scheme: dark; }
-      input:focus, select:focus { border-color: var(--crm-accent); box-shadow: 0 0 0 1px var(--crm-accent); }
+      input[type="text"], input[type="number"], select, textarea { width: 100%; background-color: var(--crm-bg-base); border: 1px solid var(--crm-border); color: var(--crm-text-main); padding: 0.8rem; font-family: var(--font-ui); font-size: 0.95rem; border-radius: 4px; outline: none; transition: all 0.2s; color-scheme: dark; }
+      input:focus, select:focus, textarea:focus { border-color: var(--crm-accent); box-shadow: 0 0 0 1px var(--crm-accent); }
       input:disabled { opacity: 0.5; cursor: not-allowed; }
       .is-invalid { border-color: var(--status-inactive) !important; }
 
@@ -116,9 +122,11 @@
       .image-preview-container { width: 100%; height: 180px; display: flex; align-items: center; justify-content: center; background-color: var(--crm-bg-base); border-radius: 4px; border: 1px solid var(--crm-border); overflow: hidden; position: relative;}
       .image-preview-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-      .slide-footer { padding: 2rem; border-top: 1px solid var(--crm-border); background-color: var(--crm-bg-card); display: flex; gap: 1rem; }
+      .slide-footer { padding: 1.5rem 2rem; border-top: 1px solid var(--crm-border); background-color: var(--crm-bg-card); display: flex; gap: 0.75rem; }
       .btn-cancel { flex: 1; background: transparent; border: 1px solid var(--crm-border); color: var(--crm-text-main); padding: 0.8rem; border-radius: 4px; cursor: pointer; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
       .btn-cancel:hover { background-color: rgba(255,255,255,0.05); }
+      .btn-danger-outline { background: transparent; border: 1px solid rgba(239, 68, 68, 0.5); color: #ef4444; padding: 0.8rem 1rem; border-radius: 4px; cursor: pointer; font-weight: 600; text-transform: uppercase; font-size: 0.8rem; }
+      .btn-danger-outline:hover { background-color: rgba(239, 68, 68, 0.14); }
 
       .skeleton-row { height: 20px; background: linear-gradient(90deg, var(--crm-bg-card) 25%, var(--crm-border) 50%, var(--crm-bg-card) 75%); background-size: 200% 100%; animation: loading 1.5s infinite; border-radius: 4px; }
       @keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }

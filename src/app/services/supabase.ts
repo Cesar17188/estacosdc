@@ -23,6 +23,82 @@ export interface AdminOrderInput {
   items: AdminOrderItemInput[];
 }
 
+export interface SpiritTastingNotes {
+  nose: string;
+  palate: string;
+  finish: string;
+}
+
+export interface SpiritRecord {
+  id: string;
+  slug: string;
+  name: string;
+  spirit_type: 'ron' | 'whisky';
+  style?: string;
+  abv?: string;
+  age?: string;
+  volume_ml?: number;
+  case_bottles?: number;
+  price: number;
+  case_price?: number | null;
+  discount_price?: number | null;
+  stock_quantity: number;
+  short_description?: string;
+  description?: string;
+  long_description?: string;
+  tasting_notes?: SpiritTastingNotes;
+  image_url?: string;
+  is_featured?: boolean;
+  is_active: boolean;
+  created_at?: string;
+}
+
+export interface MerchandisingRecord {
+  id: string;
+  slug: string;
+  name: string;
+  subcategory: string;
+  sku?: string;
+  price: number;
+  discount_price?: number | null;
+  stock_quantity: number;
+  short_description?: string;
+  description?: string;
+  image_url?: string;
+  is_active: boolean;
+  created_at?: string;
+}
+
+export interface TastingRecord {
+  id: string;
+  slug: string;
+  name: string;
+  location_type: 'en_destileria' | 'fuera_destileria';
+  price: number;
+  discount_price?: number | null;
+  duration?: string;
+  min_attendees: number;
+  max_attendees: number;
+  pairing_description?: string;
+  includes?: string[];
+  short_description?: string;
+  description?: string;
+  image_url?: string;
+  is_active: boolean;
+  created_at?: string;
+}
+
+export interface SellableCatalogItem {
+  id: string;
+  name: string;
+  domain: 'spirit' | 'merchandising' | 'tasting';
+  categoryLabel: string;
+  price: number;
+  discount_price?: number | null;
+  stock_quantity?: number;
+  is_active?: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -733,6 +809,384 @@ export class SupabaseService {
     }
 
     return data;
+  }
+
+  // ==========================================================================
+  // 4.1 GESTIÓN SEPARADA DE DOMINIOS: ESPIRITUOSOS, MERCHANDISING Y CATAS
+  // ==========================================================================
+
+  private buildSlug(name: string): string {
+    return (name || 'item')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)+/g, '');
+  }
+
+  // --- A) ESPIRITUOSOS (WHISKYS Y RONES) ---
+  async getAllSpiritsAdmin(): Promise<SpiritRecord[]> {
+    const { data, error } = await this.supabase
+      .from('spirits')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      return data as SpiritRecord[];
+    }
+
+    // Fallback seguro si la migración SQL aún no se ejecuta en Supabase
+    console.warn('Tabla public.spirits no disponible aún, usando fallback desde products:', error?.message);
+    const { data: legacyData, error: legacyError } = await this.supabase
+      .from('products')
+      .select('*')
+      .in('category', ['ron', 'whisky'])
+      .order('created_at', { ascending: false });
+
+    if (legacyError) throw legacyError;
+
+    return (legacyData || []).map((p: any) => ({
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      spirit_type: p.category === 'whisky' ? 'whisky' : 'ron',
+      style: p.type || (p.category === 'whisky' ? 'Whisky de Altura' : 'Ron Añejo de Altura'),
+      abv: p.abv || '40% Vol.',
+      age: p.age || '',
+      volume_ml: 750,
+      case_bottles: 6,
+      price: Number(p.price || 0),
+      case_price: Math.round(Number(p.price || 0) * 6 * 100) / 100,
+      discount_price: p.discount_price != null ? Number(p.discount_price) : null,
+      stock_quantity: Number(p.stock_quantity || 0),
+      short_description: p.short_description || '',
+      description: p.description || '',
+      long_description: p.long_description || '',
+      tasting_notes: p.tasting_notes || { nose: '', palate: '', finish: '' },
+      image_url: p.image_url || '',
+      is_featured: true,
+      is_active: Boolean(p.is_active),
+      created_at: p.created_at,
+    }));
+  }
+
+  async createSpiritAdmin(spiritData: Partial<SpiritRecord>): Promise<SpiritRecord> {
+    const slug = `${this.buildSlug(spiritData.name || 'espirituoso')}-${Date.now().toString().slice(-4)}`;
+    const payload = {
+      slug,
+      name: spiritData.name?.trim() || '',
+      spirit_type: spiritData.spirit_type || 'ron',
+      style: spiritData.style?.trim() || '',
+      abv: spiritData.abv?.trim() || '40% Vol.',
+      age: spiritData.age?.trim() || '',
+      volume_ml: Number(spiritData.volume_ml || 750),
+      case_bottles: Number(spiritData.case_bottles || 6),
+      price: Number(spiritData.price || 0),
+      case_price: spiritData.case_price != null ? Number(spiritData.case_price) : null,
+      discount_price: spiritData.discount_price != null ? Number(spiritData.discount_price) : null,
+      stock_quantity: Number(spiritData.stock_quantity || 0),
+      short_description: spiritData.short_description?.trim() || '',
+      description: spiritData.description?.trim() || '',
+      long_description: spiritData.long_description?.trim() || '',
+      tasting_notes: spiritData.tasting_notes || { nose: '', palate: '', finish: '' },
+      image_url: spiritData.image_url || '',
+      is_featured: Boolean(spiritData.is_featured),
+      is_active: spiritData.is_active ?? true,
+    };
+
+    const { data, error } = await this.supabase.from('spirits').insert([payload]).select('*').single();
+    if (error) throw error;
+    return data as SpiritRecord;
+  }
+
+  async updateSpiritAdmin(id: string, updates: Partial<SpiritRecord>): Promise<SpiritRecord> {
+    const payload = {
+      name: updates.name?.trim(),
+      spirit_type: updates.spirit_type,
+      style: updates.style?.trim() || '',
+      abv: updates.abv?.trim() || '40% Vol.',
+      age: updates.age?.trim() || '',
+      volume_ml: Number(updates.volume_ml || 750),
+      case_bottles: Number(updates.case_bottles || 6),
+      price: Number(updates.price || 0),
+      case_price: updates.case_price != null ? Number(updates.case_price) : null,
+      discount_price: updates.discount_price != null ? Number(updates.discount_price) : null,
+      stock_quantity: Number(updates.stock_quantity || 0),
+      short_description: updates.short_description?.trim() || '',
+      description: updates.description?.trim() || '',
+      long_description: updates.long_description?.trim() || '',
+      tasting_notes: updates.tasting_notes || { nose: '', palate: '', finish: '' },
+      image_url: updates.image_url || '',
+      is_featured: Boolean(updates.is_featured),
+      is_active: updates.is_active ?? true,
+    };
+
+    const { data, error } = await this.supabase
+      .from('spirits')
+      .update(payload)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as SpiritRecord;
+  }
+
+  async deleteSpiritAdmin(id: string): Promise<boolean> {
+    const { error } = await this.supabase.from('spirits').delete().eq('id', id);
+    if (error) throw error;
+    return true;
+  }
+
+  // --- B) MERCHANDISING (PRODUCTOS A VENDER / ACCESORIOS) ---
+  async getAllMerchandisingAdmin(): Promise<MerchandisingRecord[]> {
+    const { data, error } = await this.supabase
+      .from('merchandising')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      return data as MerchandisingRecord[];
+    }
+
+    console.warn('Tabla public.merchandising no disponible aún, usando fallback desde products:', error?.message);
+    const { data: legacyData, error: legacyError } = await this.supabase
+      .from('products')
+      .select('*')
+      .not('category', 'in', '(ron,whisky,experiencia)')
+      .order('created_at', { ascending: false });
+
+    if (legacyError) throw legacyError;
+
+    return (legacyData || []).map((p: any) => ({
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      subcategory: p.category || 'accesorios',
+      sku: (p.slug || '').toUpperCase(),
+      price: Number(p.price || 0),
+      discount_price: p.discount_price != null ? Number(p.discount_price) : null,
+      stock_quantity: Number(p.stock_quantity || 0),
+      short_description: p.short_description || '',
+      description: p.description || '',
+      image_url: p.image_url || '',
+      is_active: Boolean(p.is_active),
+      created_at: p.created_at,
+    }));
+  }
+
+  async createMerchandisingAdmin(item: Partial<MerchandisingRecord>): Promise<MerchandisingRecord> {
+    const slug = `${this.buildSlug(item.name || 'merch')}-${Date.now().toString().slice(-4)}`;
+    const payload = {
+      slug,
+      name: item.name?.trim() || '',
+      subcategory: item.subcategory || 'accesorios',
+      sku: item.sku?.trim() || slug.toUpperCase(),
+      price: Number(item.price || 0),
+      discount_price: item.discount_price != null ? Number(item.discount_price) : null,
+      stock_quantity: Number(item.stock_quantity || 0),
+      short_description: item.short_description?.trim() || '',
+      description: item.description?.trim() || '',
+      image_url: item.image_url || '',
+      is_active: item.is_active ?? true,
+    };
+
+    const { data, error } = await this.supabase.from('merchandising').insert([payload]).select('*').single();
+    if (error) throw error;
+    return data as MerchandisingRecord;
+  }
+
+  async updateMerchandisingAdmin(id: string, updates: Partial<MerchandisingRecord>): Promise<MerchandisingRecord> {
+    const payload = {
+      name: updates.name?.trim(),
+      subcategory: updates.subcategory || 'accesorios',
+      sku: updates.sku?.trim() || '',
+      price: Number(updates.price || 0),
+      discount_price: updates.discount_price != null ? Number(updates.discount_price) : null,
+      stock_quantity: Number(updates.stock_quantity || 0),
+      short_description: updates.short_description?.trim() || '',
+      description: updates.description?.trim() || '',
+      image_url: updates.image_url || '',
+      is_active: updates.is_active ?? true,
+    };
+
+    const { data, error } = await this.supabase
+      .from('merchandising')
+      .update(payload)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as MerchandisingRecord;
+  }
+
+  async deleteMerchandisingAdmin(id: string): Promise<boolean> {
+    const { error } = await this.supabase.from('merchandising').delete().eq('id', id);
+    if (error) throw error;
+    return true;
+  }
+
+  // --- C) CATAS (EN LA DESTILERÍA Y FUERA DE LA DESTILERÍA) ---
+  async getAllTastingsAdmin(): Promise<TastingRecord[]> {
+    const { data, error } = await this.supabase
+      .from('tastings')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      return data as TastingRecord[];
+    }
+
+    console.warn('Tabla public.tastings no disponible aún, usando fallback desde products:', error?.message);
+    const { data: legacyData, error: legacyError } = await this.supabase
+      .from('products')
+      .select('*')
+      .eq('category', 'experiencia')
+      .order('created_at', { ascending: false });
+
+    if (legacyError) throw legacyError;
+
+    return (legacyData || []).map((p: any) => ({
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      location_type: (p.name || '').toLowerCase().includes('fuera') ? 'fuera_destileria' : 'en_destileria',
+      price: Number(p.price || 0),
+      discount_price: p.discount_price != null ? Number(p.discount_price) : null,
+      duration: p.tour_details?.duration || '2 horas',
+      min_attendees: 1,
+      max_attendees: 15,
+      pairing_description: '',
+      includes: Array.isArray(p.tour_details?.includes) ? p.tour_details.includes : [],
+      short_description: p.short_description || '',
+      description: p.description || '',
+      image_url: p.image_url || '',
+      is_active: Boolean(p.is_active),
+      created_at: p.created_at,
+    }));
+  }
+
+  async createTastingAdmin(tasting: Partial<TastingRecord>): Promise<TastingRecord> {
+    const slug = `${this.buildSlug(tasting.name || 'cata')}-${Date.now().toString().slice(-4)}`;
+    const payload = {
+      slug,
+      name: tasting.name?.trim() || '',
+      location_type: tasting.location_type || 'en_destileria',
+      price: Number(tasting.price || 0),
+      discount_price: tasting.discount_price != null ? Number(tasting.discount_price) : null,
+      duration: tasting.duration?.trim() || '2 horas',
+      min_attendees: Number(tasting.min_attendees || 1),
+      max_attendees: Number(tasting.max_attendees || 15),
+      pairing_description: tasting.pairing_description?.trim() || '',
+      includes: Array.isArray(tasting.includes) ? tasting.includes : [],
+      short_description: tasting.short_description?.trim() || '',
+      description: tasting.description?.trim() || '',
+      image_url: tasting.image_url || '',
+      is_active: tasting.is_active ?? true,
+    };
+
+    const { data, error } = await this.supabase.from('tastings').insert([payload]).select('*').single();
+    if (error) throw error;
+    return data as TastingRecord;
+  }
+
+  async updateTastingAdmin(id: string, updates: Partial<TastingRecord>): Promise<TastingRecord> {
+    const payload = {
+      name: updates.name?.trim(),
+      location_type: updates.location_type || 'en_destileria',
+      price: Number(updates.price || 0),
+      discount_price: updates.discount_price != null ? Number(updates.discount_price) : null,
+      duration: updates.duration?.trim() || '2 horas',
+      min_attendees: Number(updates.min_attendees || 1),
+      max_attendees: Number(updates.max_attendees || 15),
+      pairing_description: updates.pairing_description?.trim() || '',
+      includes: Array.isArray(updates.includes) ? updates.includes : [],
+      short_description: updates.short_description?.trim() || '',
+      description: updates.description?.trim() || '',
+      image_url: updates.image_url || '',
+      is_active: updates.is_active ?? true,
+    };
+
+    const { data, error } = await this.supabase
+      .from('tastings')
+      .update(payload)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as TastingRecord;
+  }
+
+  async deleteTastingAdmin(id: string): Promise<boolean> {
+    const { error } = await this.supabase.from('tastings').delete().eq('id', id);
+    if (error) throw error;
+    return true;
+  }
+
+  /**
+   * Obtiene el catálogo unificado desde los 3 dominios (Espirituosos, Merchandising y Catas)
+   * para el selector de productos en la creación y edición de pedidos del CRM.
+   */
+  async getSellableCatalogForOrders(): Promise<SellableCatalogItem[]> {
+    try {
+      const [spirits, merch, tastings] = await Promise.all([
+        this.getAllSpiritsAdmin(),
+        this.getAllMerchandisingAdmin(),
+        this.getAllTastingsAdmin(),
+      ]);
+
+      const spiritItems: SellableCatalogItem[] = spirits.map((s) => ({
+        id: s.id,
+        name: s.name,
+        domain: 'spirit',
+        categoryLabel: s.spirit_type === 'whisky' ? 'Whisky' : 'Ron',
+        price: Number(s.price || 0),
+        discount_price: s.discount_price != null ? Number(s.discount_price) : null,
+        stock_quantity: s.stock_quantity,
+        is_active: s.is_active,
+      }));
+
+      const merchItems: SellableCatalogItem[] = merch.map((m) => ({
+        id: m.id,
+        name: m.name,
+        domain: 'merchandising',
+        categoryLabel: `Merch · ${m.subcategory || 'Accesorios'}`,
+        price: Number(m.price || 0),
+        discount_price: m.discount_price != null ? Number(m.discount_price) : null,
+        stock_quantity: m.stock_quantity,
+        is_active: m.is_active,
+      }));
+
+      const tastingItems: SellableCatalogItem[] = tastings.map((t) => ({
+        id: t.id,
+        name: t.name,
+        domain: 'tasting',
+        categoryLabel: t.location_type === 'fuera_destileria' ? 'Cata Fuera de Destilería' : 'Cata en Destilería',
+        price: Number(t.price || 0),
+        discount_price: t.discount_price != null ? Number(t.discount_price) : null,
+        stock_quantity: t.max_attendees,
+        is_active: t.is_active,
+      }));
+
+      return [...spiritItems, ...merchItems, ...tastingItems];
+    } catch (error) {
+      console.warn('Error obteniendo catálogo separado, usando products:', error);
+      const legacy = await this.getAllProducts();
+      return (legacy || []).map((p: any) => ({
+        id: p.id,
+        name: p.name,
+        domain:
+          p.category === 'ron' || p.category === 'whisky'
+            ? 'spirit'
+            : p.category === 'experiencia'
+              ? 'tasting'
+              : 'merchandising',
+        categoryLabel: p.category || 'producto',
+        price: Number(p.price || 0),
+        discount_price: p.discount_price != null ? Number(p.discount_price) : null,
+        stock_quantity: p.stock_quantity,
+        is_active: p.is_active,
+      }));
+    }
   }
 
   /**
