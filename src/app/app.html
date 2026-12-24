@@ -1,9 +1,10 @@
 <!-- El Age Gate se muestra siempre -->
 <app-agegate></app-agegate>
 
-<!-- Mostrar Header SOLO si NO estamos en una ruta de admin -->
+<!-- Mostrar Header y Adornos Navideños Sutiles SOLO si NO estamos en una ruta de admin -->
 @if (!isAdminRoute()) {
   <app-header></app-header>
+  <app-christmas-ornaments></app-christmas-ornaments>
 }
 
 <main class="main-workspace">

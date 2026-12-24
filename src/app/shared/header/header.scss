@@ -14,9 +14,28 @@
   background-color: rgba(18, 18, 18, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 1px 12px rgba(185, 28, 28, 0.14);
   transition: background-color 0.3s ease, border-color 0.3s ease;
+
+  /* Línea festiva sutil en dorado, pino y borgoña en el borde superior */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      rgba(21, 128, 61, 0.75) 0%,
+      rgba(229, 185, 69, 0.9) 25%,
+      rgba(185, 28, 28, 0.8) 50%,
+      rgba(229, 185, 69, 0.9) 75%,
+      rgba(21, 128, 61, 0.75) 100%
+    );
+    pointer-events: none;
+  }
 
   /* Logotipo */
   .logo-container {

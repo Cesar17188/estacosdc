@@ -6,13 +6,14 @@ import { Header } from './shared/header/header';
 import { Footer } from "./shared/footer/footer";
 import { Agegate } from "./shared/agegate/agegate";
 import { ChatBot } from "./shared/chat-bot/chat-bot";
+import { ChristmasOrnaments } from "./shared/christmas-ornaments/christmas-ornaments";
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 
 declare let gtag: Function;
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, Header, Footer, Agegate, ChatBot],
+  imports: [CommonModule, RouterOutlet, Header, Footer, Agegate, ChatBot, ChristmasOrnaments],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

@@ -1,0 +1,259 @@
+/* ==========================================================================
+   TEMÁTICA NAVIDEÑA SUTIL — ESTANCOS DISTILLING COMPANY
+   Adornos de destilería, coctelería y botellas con estética Luxury Craft Spirits
+   100% no intrusivo (pointer-events: none), responsivo y oculto en impresión.
+   ========================================================================== */
+
+.christmas-theme-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 920;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   1. NIEVE SUTIL Y DESTELLOS DORADOS
+   ========================================================================== */
+.snowfall-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.snow-particle {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 75%);
+  opacity: var(--flake-opacity, 0.28);
+  animation: gentleSnowFall linear infinite;
+  will-change: transform;
+
+  &.gold-sparkle {
+    background: radial-gradient(circle, rgba(243, 203, 91, 0.95) 0%, rgba(229, 185, 69, 0) 75%);
+    box-shadow: 0 0 6px rgba(229, 185, 69, 0.45);
+  }
+}
+
+@keyframes gentleSnowFall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(18px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-12px, 105vh, 0);
+  }
+}
+
+/* ==========================================================================
+   2. GUIRNALDA SUPERIOR Y ADORNOS COLGANTES (DESTILERÍA, COCTELERÍA, BOTELLAS)
+   ========================================================================== */
+.christmas-garland-strip {
+  position: fixed;
+  top: 62px;
+  left: 0;
+  right: 0;
+  height: 112px;
+  pointer-events: none;
+  z-index: 950;
+
+  @media (min-width: 900px) {
+    top: 70px;
+  }
+}
+
+.garland-curve {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 36px;
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+}
+
+.fairy-lights-row {
+  position: absolute;
+  inset: 0;
+}
+
+.fairy-bulb {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: twinkleBulb 3.4s ease-in-out infinite;
+
+  &.bulb-gold {
+    background-color: #f3cb5b;
+    box-shadow: 0 0 8px 2px rgba(243, 203, 91, 0.65);
+  }
+
+  &.bulb-amber {
+    background-color: #f59e0b;
+    box-shadow: 0 0 8px 2px rgba(245, 158, 11, 0.6);
+  }
+
+  &.bulb-crimson {
+    background-color: #dc2626;
+    box-shadow: 0 0 8px 2px rgba(220, 38, 38, 0.55);
+  }
+
+  &.bulb-emerald {
+    background-color: #10b981;
+    box-shadow: 0 0 7px 2px rgba(16, 185, 129, 0.48);
+  }
+}
+
+@keyframes twinkleBulb {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.18);
+  }
+}
+
+/* Adornos colgantes temáticos */
+.hanging-ornament {
+  position: absolute;
+  top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  opacity: 0.78;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75));
+  animation: gentleSway 6.5s ease-in-out infinite;
+
+  .ornament-thread {
+    display: block;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(229, 185, 69, 0.75), rgba(229, 185, 69, 0.25));
+
+    &.thread-sm {
+      height: 12px;
+    }
+
+    &.thread-md {
+      height: 20px;
+    }
+
+    &.thread-lg {
+      height: 28px;
+    }
+  }
+
+  .ornament-svg {
+    width: 34px;
+    height: auto;
+
+    @media (min-width: 900px) {
+      width: 40px;
+    }
+  }
+
+  &.ornament-pos-1 {
+    left: 2.5%;
+    animation-delay: 0s;
+  }
+
+  &.ornament-pos-2 {
+    left: 16%;
+    animation-delay: -1.8s;
+  }
+
+  &.ornament-pos-3 {
+    left: 36%;
+    animation-delay: -3.2s;
+  }
+
+  &.ornament-pos-4 {
+    right: 36%;
+    animation-delay: -0.9s;
+  }
+
+  &.ornament-pos-5 {
+    right: 16%;
+    animation-delay: -2.4s;
+  }
+
+  &.ornament-pos-6 {
+    right: 2.5%;
+    animation-delay: -4.1s;
+  }
+}
+
+@keyframes gentleSway {
+  0%,
+  100% {
+    transform: rotate(-2.4deg);
+  }
+  50% {
+    transform: rotate(2.4deg);
+  }
+}
+
+/* Responsivo: en móvil mantenemos solo los adornos de los extremos para no invadir la vista */
+@media (max-width: 767px) {
+  .hide-sm {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1099px) {
+  .hide-md {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   3. FILIGRANA FESTIVA EN ESQUINA INFERIOR IZQUIERDA
+   ========================================================================== */
+.corner-festive-filigree {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 135px;
+  height: 100px;
+  opacity: 0.34;
+  pointer-events: none;
+  z-index: 910;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  @media (max-width: 767px) {
+    width: 92px;
+    height: 68px;
+    opacity: 0.25;
+  }
+}
+
+/* Accesibilidad: respeta la preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .snow-particle,
+  .fairy-bulb,
+  .hanging-ornament {
+    animation: none !important;
+  }
+  .snowfall-layer {
+    display: none;
+  }
+}
+
+/* Ocultar en impresión / PDF */
+@media print {
+  .christmas-theme-layer {
+    display: none !important;
+  }
+}
