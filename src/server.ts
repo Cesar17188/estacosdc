@@ -16,21 +16,26 @@ const angularApp = new AngularNodeAppEngine();
 app.enable('trust proxy');
 
 /**
- * 1. Redirección HTTP a HTTPS y Encabezados de Seguridad (HSTS / Web Security)
+ * 1. Redirección canónica (HTTP -> HTTPS y www -> dominio raíz en un solo salto 301)
+ *    y Encabezados de Seguridad (HSTS / Web Security)
  */
 app.use((req, res, next) => {
-  const forwardedProto = req.headers['x-forwarded-proto'];
-  const host = req.headers.host || '';
+  const forwardedProtoHeader = req.headers['x-forwarded-proto'];
+  const forwardedProto = Array.isArray(forwardedProtoHeader)
+    ? forwardedProtoHeader[0]
+    : forwardedProtoHeader;
+  const rawHost = (req.headers.host || '').toLowerCase();
+  const isLocal = rawHost.includes('localhost') || rawHost.includes('127.0.0.1');
 
-  // Redirigir permanentemente (301) cualquier tráfico no seguro a HTTPS en producción
-  if (
-    process.env['NODE_ENV'] === 'production' &&
-    forwardedProto &&
-    forwardedProto !== 'https' &&
-    !host.includes('localhost') &&
-    !host.includes('127.0.0.1')
-  ) {
-    return res.redirect(301, `https://${host}${req.url}`);
+  if (!isLocal) {
+    const isHttp = Boolean(forwardedProto && forwardedProto !== 'https');
+    const isWww = rawHost.startsWith('www.');
+
+    // Consolidar http:// y www. en una sola redirección 301 hacia la URL canónica HTTPS sin www
+    if (isHttp || isWww) {
+      const canonicalHost = isWww ? rawHost.replace(/^www\./, '') : rawHost;
+      return res.redirect(301, `https://${canonicalHost}${req.originalUrl || req.url}`);
+    }
   }
 
   // Encabezados de Seguridad Web
