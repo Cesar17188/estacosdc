@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { SupabaseService } from '../../services/supabase';
 import { CartService } from '../../services/cart';
+import { AnalyticsService } from '../../services/analytics';
 
 export interface SemanticTriplet {
   subject: string;
@@ -33,6 +34,7 @@ interface TourProduct {
 export class VisitasPage implements OnInit {
   supabaseService = inject(SupabaseService);
   cartService = inject(CartService);
+  private readonly analytics = inject(AnalyticsService);
   private fb = inject(FormBuilder);
 
   tours = signal<TourProduct[]>([]);
@@ -224,6 +226,7 @@ export class VisitasPage implements OnInit {
       };
 
       this.cartService.addToCart(cartProduct, formValues.attendees || 1);
+      this.analytics.trackTourBooking(tour.name, this.calculatedTotal(), formValues.attendees || 1);
 
       this.closeBookingModal();
       this.showToast(`Tu reserva para el ${dateStr} se guardó y añadió al carrito.`);

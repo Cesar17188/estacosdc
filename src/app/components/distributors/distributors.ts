@@ -2,6 +2,7 @@ import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { CommonModule, isPlatformBrowser } from '@angular/common'; // Necesario para el pipe json en depuración si se usara
 import { SupabaseService } from '../../services/supabase';
+import { AnalyticsService } from '../../services/analytics';
 
 @Component({
   selector: 'app-distributors',
@@ -15,6 +16,7 @@ export class Distributors implements OnInit {
    // Inyectamos el FormBuilder de Angular
   private fb = inject(FormBuilder);
   private platformId = inject(PLATFORM_ID);
+  private readonly analytics = inject(AnalyticsService);
   supabaseService = inject(SupabaseService);
 
   // Variable para controlar la vista de éxito
@@ -107,6 +109,7 @@ export class Distributors implements OnInit {
       // (Aquí también puedes poner el fetch a tu correo de formsubmit si lo sigues usando)
 
       // 2. Registro exitoso
+      this.analytics.trackDistributorLead(formVals.region || 'Ecuador');
       this.isSubmitted = true;
       this.distributorForm.reset();
 

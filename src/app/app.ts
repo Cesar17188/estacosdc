@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { filter, map, mergeMap } from 'rxjs/operators';
@@ -7,9 +7,8 @@ import { Footer } from './shared/footer/footer';
 import { Agegate } from './shared/agegate/agegate';
 import { ChatBot } from './shared/chat-bot/chat-bot';
 import { ChristmasOrnaments } from './shared/christmas-ornaments/christmas-ornaments';
-import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
-
-declare let gtag: Function;
+import { CommonModule, DOCUMENT } from '@angular/common';
+import { AnalyticsService } from './services/analytics';
 
 @Component({
   selector: 'app-root',
@@ -23,8 +22,8 @@ export class App implements OnInit {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly titleService = inject(Title);
   private readonly metaService = inject(Meta);
-  private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
+  private readonly analytics = inject(AnalyticsService);
 
   private readonly canonicalOrigin = 'https://estancosdistillingcompany.com';
 
@@ -80,16 +79,8 @@ export class App implements OnInit {
         this.metaService.updateTag({ property: 'og:type', content: 'website' });
         this.metaService.updateTag({ property: 'og:url', content: canonicalUrl });
 
-        // 4. Rastreo dinámico de Google Analytics solo en navegador
-        if (isPlatformBrowser(this.platformId)) {
-          try {
-            gtag('event', 'page_view', {
-              page_path: cleanPath,
-            });
-          } catch {
-            // Google Analytics no cargado aún
-          }
-        }
+        // 4. Rastreo dinámico de Google Analytics 4 (excluye rutas /admin)
+        this.analytics.trackPageView(cleanPath, this.titleService.getTitle(), canonicalUrl);
       });
   }
 

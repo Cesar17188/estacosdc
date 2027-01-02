@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { CartService } from '../../services/cart';
 import { SupabaseService } from '../../services/supabase';
+import { AnalyticsService } from '../../services/analytics';
 import { Router } from '@angular/router';
 import { Dialog } from '../../components/dialog/dialog';
 
@@ -16,6 +17,7 @@ import { Dialog } from '../../components/dialog/dialog';
 export class CheckoutPage implements OnInit {
   cartService = inject(CartService);
   supabaseService = inject(SupabaseService);
+  private readonly analytics = inject(AnalyticsService);
   private fb = inject(FormBuilder);
 
   constructor(private router: Router) { }
@@ -54,11 +56,24 @@ export class CheckoutPage implements OnInit {
   ngOnInit() {
     // Usamos setTimeout para evitar el ExpressionChangedAfterItHasBeenCheckedError
     setTimeout(() => {
+      const items = this.cartService.cartItems();
       // Redirigir a /tienda si el carrito está vacío al entrar a la página
-      if (this.cartService.cartItems().length === 0) {
-        // En producción usarías: this.router.navigate(['/tienda']);
+      if (items.length === 0) {
         this.router.navigate(['/tienda']);
+        return;
       }
+
+      this.analytics.trackBeginCheckout(
+        items.map((item) => ({
+          item_id: item.id,
+          item_name: item.name,
+          item_category: item.category,
+          price: Number(item.price || 0),
+          quantity: item.quantity,
+        })),
+        this.cartService.cartTotal(),
+        this.cartService.couponCode()
+      );
     });
   }
 
@@ -87,8 +102,21 @@ export class CheckoutPage implements OnInit {
 
     try {
       // 3. Guardar la orden en Supabase (tabla 'orders') con estado 'pendiente'
-      // En producción, llamarás a tu método real `await this.supabaseService.createOrder(...)`
-      await this.supabaseService.createOrder(form, this.cartService.cartItems(), total);
+      const created = await this.supabaseService.createOrder(form, this.cartService.cartItems(), total);
+
+      // Registrar evento GA4 de compra confirmada
+      this.analytics.trackPurchase(
+        created?.orderId || `ORD-${Date.now()}`,
+        this.cartService.cartItems().map((item) => ({
+          item_id: item.id,
+          item_name: item.name,
+          item_category: item.category,
+          price: Number(item.price || 0),
+          quantity: item.quantity,
+        })),
+        total,
+        this.cartService.couponCode()
+      );
 
       // 4. Generamos el texto estructurado para WhatsApp
       let message = `¡Hola Estancos! 🥃\nAcabo de confirmar un pedido en la web.\n\n`;

@@ -1,4 +1,5 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { AnalyticsService } from './analytics';
 
 // === INTERFACES ===
 // Exportamos las interfaces para poder usarlas en toda la app
@@ -19,6 +20,7 @@ export interface CartItem extends Product {
   providedIn: 'root' // Singleton: Una única instancia de datos para toda la aplicación
 })
 export class CartService {
+  private readonly analytics = inject(AnalyticsService);
 
   // === ESTADO REACTIVO PRINCIPAL (Signals) ===
   // Inicializamos el carrito vacío
@@ -76,6 +78,14 @@ export class CartService {
       // Si no está, lo agregamos como un elemento nuevo con cantidad 1
       return [...items, { ...product, quantity: quantity }];
     });
+
+    this.analytics.trackAddToCart({
+      item_id: product.id,
+      item_name: product.name,
+      item_category: product.category,
+      price: Number(product.price || 0),
+      quantity,
+    });
   }
 
   // Actualizar cantidad (+ o -) desde la página del carrito
@@ -94,7 +104,18 @@ export class CartService {
 
   // Eliminar producto completamente del carrito
   removeFromCart(productId: string) {
+    const removed = this.cartItems().find((item) => item.id === productId);
     this.cartItems.update(items => items.filter(item => item.id !== productId));
+
+    if (removed) {
+      this.analytics.trackRemoveFromCart({
+        item_id: removed.id,
+        item_name: removed.name,
+        item_category: removed.category,
+        price: Number(removed.price || 0),
+        quantity: removed.quantity,
+      });
+    }
   }
 
   // Vaciar el carrito (útil para después de que el usuario finaliza su compra)

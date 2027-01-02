@@ -1,6 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { AnalyticsService } from '../../services/analytics';
 
 export interface SemanticTripletItem {
   subject: string;
@@ -24,6 +25,7 @@ export interface SpiritCaseOption {
   styleUrl: './exclusive-services.scss',
 })
 export class ExclusiveServices {
+  private readonly analytics = inject(AnalyticsService);
   private readonly whatsappNumber = '593998581721';
 
   // Estado reactivo para la modalidad de cata (por defecto: 'destileria')
@@ -153,5 +155,13 @@ export class ExclusiveServices {
 
   selectSpiritCase(spiritId: string): void {
     this.selectedSpiritCase.set(spiritId);
+  }
+
+  onTastingWhatsappClick(): void {
+    this.analytics.trackWhatsAppClick('home_catas', this.selectedTastingLocation());
+  }
+
+  onCasesWhatsappClick(): void {
+    this.analytics.trackWhatsAppClick('home_cajas_6', this.selectedSpiritCase());
   }
 }
